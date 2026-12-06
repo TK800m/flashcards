@@ -85,7 +85,6 @@ label{display:block;font-weight:700;margin:16px 0 6px}
 .acts{display:flex;gap:10px;margin-top:16px}.acts button{flex:1;min-height:54px}
 .bn{color:var(--no);border-color:var(--no)!important;background:transparent!important;font-weight:700}
 .bk{color:var(--ok);border-color:var(--ok)!important;background:transparent!important;font-weight:700}
-.hint{text-align:center;margin:10px 0 0}
 .done{text-align:center;padding:40px 0}.done h2{font-size:34px;margin-bottom:8px}
 </style>
 <section id="v-study" hidden>
@@ -104,58 +103,87 @@ label{display:block;font-weight:700;margin:16px 0 6px}
 </section>
 
 <style>
-.tabs{display:flex;gap:6px;margin:16px 0 4px;overflow-x:auto}.tabs button{flex:none;border-radius:999px}
+.tabs{display:flex;gap:6px;margin:16px 0 4px;overflow-x:auto;padding-bottom:4px}.tabs button{flex:none;border-radius:999px}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .steps{padding-left:20px;margin:8px 0}.steps li{margin:4px 0}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .status{margin-top:12px;min-height:24px}
-.chk{display:flex;gap:10px;align-items:center;font-weight:400}.chk input{width:22px;height:22px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400}.chk input{width:22px;height:22px;flex:none}
+.recent{margin-top:10px}.recent div{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.recent span{color:var(--mute)}
 </style>
 <section id="v-add" hidden>
  <h2 style="margin-top:24px">Kaartjes toevoegen</h2>
- <label for="tDeck">In stapel</label>
- <select id="tDeck"></select>
- <input id="tNew" placeholder="Naam van de nieuwe stapel" style="margin-top:8px">
  <div class="tabs" role="tablist">
-  <button role="tab" data-tab="xl" aria-selected="true">Excel</button>
-  <button role="tab" data-tab="ai">AI met API-sleutel</button>
+  <button role="tab" data-tab="man" aria-selected="true">Handmatig</button>
   <button role="tab" data-tab="pr">Kopieer-prompt</button>
+  <button role="tab" data-tab="xl">Excel</button>
+  <button role="tab" data-tab="ai" id="tabAi" hidden>AI-chat</button>
  </div>
- <div data-panel="xl">
-  <p class="mute">Elke rij met twee gevulde kolommen wordt één kaartje: eerste kolom voorkant, tweede kolom achterkant. Je ziet ze eerst ter controle.</p>
-  <label for="xlFile">Excel- of CSV-bestand</label>
-  <input type="file" id="xlFile" accept=".xlsx,.xls,.csv,.ods">
-  <label class="chk"><input type="checkbox" id="xlHead"> Eerste rij is een kopregel (overslaan)</label>
-  <div class="row"><button class="pri" id="xlGo">Lees bestand</button></div>
+
+ <div data-panel="man">
+  <label for="mDeck">In stapel</label>
+  <select id="mDeck"></select>
+  <input id="mNew" placeholder="Naam van de nieuwe stapel" style="margin-top:8px">
+  <label for="mF">Voorkant</label>
+  <textarea id="mF" style="min-height:80px" placeholder="Begrip of vraag"></textarea>
+  <label for="mB">Achterkant</label>
+  <textarea id="mB" style="min-height:80px" placeholder="Uitleg of antwoord"></textarea>
+  <div class="row"><button class="pri" id="mGo" style="flex:1">Kaartje toevoegen</button></div>
+  <div class="status mute" id="mStatus" role="status"></div>
+  <div class="recent" id="mRecent"></div>
  </div>
- <div data-panel="ai" hidden>
-  <p class="mute">De AI maakt kaartjes uitsluitend uit jouw tekst. Je keurt elk kaartje goed voordat het wordt opgeslagen.</p>
-  <div id="aiNoKey" class="status" hidden>Nog geen AI-verbinding ingesteld. <button id="toSet">Naar instellingen</button></div>
-  <label for="aiText">Jouw tekst</label>
-  <textarea id="aiText" placeholder="Plak hier je samenvatting of tekst" style="min-height:180px"></textarea>
-  <label for="aiDoc">Of kies een Word-bestand</label>
-  <input type="file" id="aiDoc" accept=".docx">
- </div>
+
  <div data-panel="pr" hidden>
   <ol class="steps">
    <li>Tik op <b>Kopieer prompt</b>.</li>
    <li>Plak de prompt in een AI-chat naar keuze en plak je tekst eronder.</li>
    <li>Kopieer het antwoord van de AI en plak het hieronder, of upload het als bestand.</li>
   </ol>
- </div>
- <div id="topicBox" hidden>
   <label for="topics">Onderwerpen (optioneel)</label>
   <textarea id="topics" placeholder="Eén onderwerp per regel. Leeg = alle belangrijke feiten uit de tekst." style="min-height:90px"></textarea>
- </div>
- <div data-panel="ai" hidden><div class="row"><button class="pri" id="aiGo">Maak kaartjes</button></div></div>
- <div data-panel="pr" hidden>
   <div class="row"><button class="pri" id="prCopy">Kopieer prompt</button></div>
   <label for="prRes">Antwoord van de AI</label>
   <textarea id="prRes" placeholder="Plak hier het antwoord"></textarea>
   <input type="file" id="prFile" accept=".json,.txt,.csv" style="margin-top:8px">
   <div class="row"><button class="pri" id="prGo">Verwerk antwoord</button></div>
  </div>
+
+ <div data-panel="xl" hidden>
+  <p class="mute">Elke rij met twee gevulde kolommen wordt één kaartje: eerste kolom voorkant, tweede kolom achterkant. Je ziet ze eerst ter controle.</p>
+  <label for="xlFile">Excel- of CSV-bestand</label>
+  <input type="file" id="xlFile" accept=".xlsx,.xls,.csv,.ods">
+  <label class="chk"><input type="checkbox" id="xlHead"> Eerste rij is een kopregel (overslaan)</label>
+  <div class="row"><button class="pri" id="xlGo">Lees bestand</button></div>
+ </div>
  <div class="status mute" id="addStatus" role="status"></div>
+</section>
+
+<style>
+#v-chat{display:flex;flex-direction:column;min-height:calc(100dvh - 62px - env(safe-area-inset-top))}
+.chathead{display:flex;align-items:center;gap:10px;padding:14px 0 8px}.chathead h2{flex:1;font-size:24px}
+.log{flex:1;display:flex;flex-direction:column;gap:10px;padding:8px 0 16px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.msg.u{align-self:flex-end;background:var(--pri);color:var(--pink);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.msg .att{display:block;font-size:13px;opacity:.85;margin-top:4px}
+.msg button{margin-top:8px;display:block}
+.msg.wait{color:var(--mute)}
+.intro{background:var(--soft);border-radius:16px;padding:14px 16px;font-size:15px}
+.intro ul{margin:6px 0 0;padding-left:20px}
+.composer{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.composer textarea{min-height:52px;max-height:40vh}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.chips span{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.crow{display:flex;gap:8px;margin-top:8px}.crow .pri{flex:1}
+.attach{position:relative;overflow:hidden}.attach input{position:absolute;inset:0;opacity:0;cursor:pointer}
+</style>
+<section id="v-chat" hidden>
+ <div class="chathead"><h2>AI-chat</h2><button id="chatNew">Nieuw gesprek</button></div>
+ <div class="log" id="chatLog"></div>
+ <div class="composer">
+  <div class="chips" id="chips"></div>
+  <textarea id="chatIn" placeholder="Typ of spreek in (microfoon op je toetsenbord), of voeg een document toe"></textarea>
+  <div class="crow"><button class="attach" aria-label="Document toevoegen">Document<input type="file" id="chatFile" accept=".docx,.pdf,.txt,.md" multiple></button><button class="pri" id="chatSend">Verstuur</button></div>
+ </div>
 </section>
 
 <style>
@@ -170,13 +198,16 @@ label{display:block;font-weight:700;margin:16px 0 6px}
 .savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px}.savebar .pri{flex:1}
 </style>
 <section id="v-review" hidden>
+ <label for="rvDeck" style="margin-top:20px">Opslaan in stapel</label>
+ <select id="rvDeck"></select>
+ <input id="rvNew" placeholder="Naam van de nieuwe stapel" style="margin-top:8px">
  <div class="rvhead">
   <h2 style="font-size:24px">Kaartjes beoordelen</h2>
   <p class="mute" style="margin:4px 0 8px" id="rvSum"></p>
   <div class="row" style="margin:0"><button id="rvAllOk">Alles goedkeuren</button><button id="rvAllNo">Alles afkeuren</button></div>
  </div>
  <div id="rvList"></div>
- <div class="savebar"><button id="rvCancel">Annuleren</button><button class="pri" id="rvSave">Opslaan</button></div>
+ <div class="savebar"><button id="rvCancel">Terug</button><button class="pri" id="rvSave">Opslaan</button></div>
 </section>
 
 <style>
@@ -196,6 +227,10 @@ label{display:block;font-weight:700;margin:16px 0 6px}
  <div class="row" style="margin-top:28px"><button class="danger" id="dkDel">Stapel verwijderen</button></div>
 </section>
 
+<style>
+.adv{margin-top:32px;padding:16px;border-radius:16px;background:var(--soft)}
+.adv input,.adv select{background:var(--bg)}
+</style>
 <section id="v-settings" hidden>
  <h2 style="margin-top:24px">Instellingen</h2>
  <label>Leerrichting</label>
@@ -203,27 +238,32 @@ label{display:block;font-weight:700;margin:16px 0 6px}
  <label class="chk"><input type="radio" name="dir" value="fb"> Alleen voorkant → achterkant</label>
  <label class="chk"><input type="radio" name="dir" value="bf"> Alleen achterkant → voorkant</label>
 
- <h2 style="margin-top:32px;font-size:22px">AI-verbinding</h2>
- <p class="mute">Werkt met elke aanbieder die een OpenAI-compatibele API heeft, plus Anthropic. Je sleutel blijft alleen op dit toestel.</p>
- <label for="sProv">Aanbieder</label>
- <select id="sProv"></select>
- <label for="sBase">API-adres</label>
- <input id="sBase" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
- <label for="sKey">API-sleutel</label>
- <input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
- <label class="chk"><input type="checkbox" id="sShow"> Sleutel tonen</label>
- <label for="sModel">Model</label>
- <input id="sModel" list="mList" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Modelnaam, of haal de lijst op">
- <datalist id="mList"></datalist>
- <div class="row"><button id="sModels">Modellen ophalen</button><button class="pri" id="sTest">Test verbinding</button></div>
- <div class="status mute" id="sStatus" role="status"></div>
-
  <h2 style="margin-top:32px;font-size:22px">Back-up</h2>
- <p class="mute">Je kaartjes staan alleen in deze browser. Maak af en toe een back-up.</p>
+ <p class="mute">Je kaartjes staan alleen op dit toestel. Maak af en toe een back-up.</p>
  <div class="row"><button id="bkCopy">Kopieer back-up</button><button id="bkDown">Download back-up</button></div>
  <label for="bkFile">Back-up terugzetten</label>
  <input type="file" id="bkFile" accept=".json,.txt">
- <div class="row" style="margin-top:28px"><button class="danger" id="wipe">Alles wissen</button></div>
+
+ <div class="adv">
+  <h2 style="font-size:20px">Geavanceerd</h2>
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="sAiOn"> Kaartjes direct via AI maken (eigen API-sleutel)</label>
+  <div id="aiCfg" hidden>
+   <p class="mute">Werkt met elke aanbieder met een OpenAI-compatibele API, plus Anthropic. Je sleutel blijft alleen op dit toestel. Stel bij je aanbieder een bestedingslimiet in.</p>
+   <label for="sProv">Aanbieder</label>
+   <select id="sProv"></select>
+   <label for="sBase">API-adres</label>
+   <input id="sBase" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <label for="sKey">API-sleutel</label>
+   <input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <label class="chk"><input type="checkbox" id="sShow"> Sleutel tonen</label>
+   <label for="sModel">Model</label>
+   <input id="sModel" list="mList" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Modelnaam, of haal de lijst op">
+   <datalist id="mList"></datalist>
+   <div class="row"><button id="sModels">Modellen ophalen</button><button class="pri" id="sTest">Test verbinding</button></div>
+   <div class="status mute" id="sStatus" role="status"></div>
+  </div>
+ </div>
+ <div class="row" style="margin-top:28px"><button class="danger" id="wipe">Alle kaartjes wissen</button></div>
 </section>
 </main>
 
@@ -250,21 +290,22 @@ const PROV={
  custom:{n:'Eigen adres (OpenAI-compatibel)',base:'',k:'oa'}};
 let S=load();
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.decks)){d.settings=Object.assign(def().settings,d.settings||{});return d}}catch(e){}return def()}
-function def(){return{decks:[],settings:{dir:'both',prov:'openai',base:PROV.openai.base,model:'',key:''}}}
+function def(){return{decks:[],settings:{dir:'both',aiOn:false,prov:'openai',base:PROV.openai.base,model:'',key:''}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Opslaan in deze browser lukte niet');return false}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
 function dialog(title,body,acts){$('#dlgT').textContent=title;const b=$('#dlgB');b.innerHTML='';if(typeof body==='string'){const p=document.createElement('p');p.textContent=body;b.append(p)}else if(body)b.append(body);
  const a=$('#dlgA');a.innerHTML='';acts.forEach(([l,fn,cls])=>{const x=document.createElement('button');x.textContent=l;if(cls)x.className=cls;x.onclick=()=>{$('#dlg').hidden=true;fn&&fn()};a.append(x)});$('#dlg').hidden=false}
 function confirmBox(t,m,ok,fn){dialog(t,m,[['Annuleren'],[ok,fn,'pri']])}
 const deckById=id=>S.decks.find(d=>d.id===id);
+const deckOpts=sel=>S.decks.map(d=>`<option value="${d.id}"${d.id===sel?' selected':''}>${esc(d.name)}</option>`).join('')+`<option value="__new"${sel==='__new'?' selected':''}>Nieuwe stapel…</option>`;
 let view='home';
-function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo(0,0);if(v==='home')renderHome();if(v==='settings')renderSettings();if(v==='add')renderAdd()}
+function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo(0,0);if(v==='home')renderHome();if(v==='settings')renderSettings();if(v==='add')renderAdd();if(v==='chat')renderChat()}
 $('#goHome').onclick=()=>show('home');$('#goAdd').onclick=()=>{addDeck=null;show('add')};$('#goSet').onclick=()=>show('settings');
 
 /* ---------- Overzicht ---------- */
 function renderHome(){const L=$('#deckList');const n=S.decks.reduce((a,d)=>a+d.cards.length,0);
  $('#homeSub').textContent=S.decks.length?`${S.decks.length} ${S.decks.length===1?'stapel':'stapels'}, ${n} kaartjes`:'';
- if(!S.decks.length){L.innerHTML=`<div class="empty"><div class="stackpic"><i></i><i></i><i></i></div><b>Nog geen kaartjes</b><p class="mute">Voeg kaartjes toe uit een Excel-bestand, laat een AI ze maken uit je tekst, of gebruik de kopieer-prompt.</p><button class="pri" id="emptyAdd">Kaartjes toevoegen</button></div>`;$('#emptyAdd').onclick=()=>show('add');return}
+ if(!S.decks.length){L.innerHTML=`<div class="empty"><div class="stackpic"><i></i><i></i><i></i></div><b>Nog geen kaartjes</b><p class="mute">Voeg kaartjes één voor één toe, of in één keer via de kopieer-prompt of een Excel-bestand.</p><button class="pri" id="emptyAdd">Kaartjes toevoegen</button></div>`;$('#emptyAdd').onclick=()=>show('add');return}
  L.innerHTML=S.decks.map(d=>`<div class="deck"><div class="nm"><b>${esc(d.name)}</b><span class="mute">${d.cards.length} kaartjes</span></div><button data-m="${d.id}">Beheren</button><button class="pri" data-s="${d.id}" ${d.cards.length?'':'disabled'}>Leren</button></div>`).join('');
  L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>startStudy(b.dataset.s));
  L.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openDeck(b.dataset.m))}
@@ -302,74 +343,110 @@ document.addEventListener('keydown',e=>{if(view!=='study'||!st||$('#studyArea').
  if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}else if(e.key==='ArrowRight')answer(true);else if(e.key==='ArrowLeft')answer(false)});
 
 /* ---------- Toevoegen ---------- */
-let addDeck=null,tab='xl';
-function renderAdd(){const s=$('#tDeck');s.innerHTML=S.decks.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')+'<option value="__new">Nieuwe stapel…</option>';
- s.value=addDeck&&deckById(addDeck)?addDeck:(S.decks[0]?.id||'__new');$('#tNew').hidden=s.value!=='__new';setTab(tab);$('#addStatus').textContent=''}
-$('#tDeck').onchange=e=>{$('#tNew').hidden=e.target.value!=='__new'};
-function setTab(t){tab=t;$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);
- $('#topicBox').hidden=t==='xl';$('#aiNoKey').hidden=!(t==='ai'&&!aiReady())}
-$$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));$('#toSet').onclick=()=>show('settings');
-function target(){const v=$('#tDeck').value;if(v!=='__new')return{id:v};const n=$('#tNew').value.trim();if(!n){toast('Geef de nieuwe stapel een naam');$('#tNew').focus();return null}return{name:n}}
+let addDeck=null,tab='man';
+function renderAdd(){const sel=addDeck&&deckById(addDeck)?addDeck:(S.decks[0]?.id||'__new');$('#mDeck').innerHTML=deckOpts(sel);$('#mNew').hidden=sel!=='__new';
+ $('#tabAi').hidden=!S.settings.aiOn;if(tab==='ai'&&!S.settings.aiOn)tab='man';setTab(tab);$('#addStatus').textContent=''}
+$('#mDeck').onchange=e=>{$('#mNew').hidden=e.target.value!=='__new'};
+function setTab(t){if(t==='ai'){show('chat');return}tab=t;$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t)}
+$$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 const status=m=>$('#addStatus').textContent=m;
-const libs={};function lib(url){return libs[url]||(libs[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{delete libs[url];no(new Error('Laden mislukt, controleer je internet'))};document.head.append(s)}))}
-const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',MAMMOTH_URL='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
-$('#xlGo').onclick=async()=>{const t=target();if(!t)return;const f=$('#xlFile').files[0];if(!f)return toast('Kies eerst een bestand');
- try{status('Bestand lezen…');await lib(XLSX_URL);const wb=XLSX.read(await f.arrayBuffer());const out=[];
-  wb.SheetNames.forEach((sn,si)=>{let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});if($('#xlHead').checked)rows=rows.slice(1);
-   rows.forEach(r=>{const c=r.map(x=>String(x).trim()).filter(Boolean);if(c.length>=2)out.push({f:c[0],b:c[1]})})});
-  status('');if(!out.length)return status('Geen rijen met twee gevulde kolommen gevonden.');review(out,t)}catch(e){status('Fout: '+e.message)}};
-$('#aiDoc').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{status('Word-bestand lezen…');await lib(MAMMOTH_URL);const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});
- const ta=$('#aiText');ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+r.value.trim();status(`Tekst uit ${f.name} toegevoegd.`)}catch(err){status('Fout: '+err.message)}};
-function mkPrompt(topics,text){const tp=topics.split('\n').map(s=>s.trim()).filter(Boolean);return `Je maakt flashcards om studiemateriaal te leren.
-
-Regels:
-- Gebruik uitsluitend informatie die in de tekst hieronder staat. Verzin niets en vul niets aan met eigen kennis.
+/* handmatig */
+let recent=[];
+$('#mGo').onclick=()=>{const f=$('#mF').value.trim(),b=$('#mB').value.trim();if(!f||!b){toast('Vul voorkant én achterkant in');(f?$('#mB'):$('#mF')).focus();return}
+ let id=$('#mDeck').value,d;if(id==='__new'){const n=$('#mNew').value.trim();if(!n){toast('Geef de nieuwe stapel een naam');$('#mNew').focus();return}d={id:uid(),name:n,cards:[]};S.decks.push(d);$('#mDeck').innerHTML=deckOpts(d.id);$('#mNew').hidden=true;$('#mNew').value=''}else d=deckById(id);
+ if(d.cards.some(c=>c.f===f&&c.b===b)){toast('Dit kaartje staat al in de stapel');return}
+ d.cards.push({id:uid(),f,b});save();recent.unshift({f,b,deck:d.name});recent=recent.slice(0,5);
+ $('#mF').value='';$('#mB').value='';$('#mF').focus();$('#mStatus').textContent=`Toegevoegd aan ${d.name} (${d.cards.length} kaartjes)`;
+ $('#mRecent').innerHTML=recent.map(r=>`<div>${esc(r.f)} <span>· ${esc(r.b)}</span></div>`).join('')};
+/* kopieer-prompt */
+const RULES=`Regels:
+- Gebruik uitsluitend informatie die de gebruiker aanlevert. Verzin niets en vul niets aan met eigen kennis.
 - Eén feit of begrip per kaart. Voorkant: kort begrip of korte vraag. Achterkant: kort en volledig antwoord.
 - Elke kaart wordt in beide richtingen geoefend, dus de achterkant moet ook als vraag naar de voorkant werken.
-- Schrijf in dezelfde taal als de tekst.
+- Schrijf in dezelfde taal als het materiaal.`;
+function mkPrompt(topics){const tp=topics.split('\n').map(s=>s.trim()).filter(Boolean);return `Je maakt flashcards om studiemateriaal te leren.
+
+${RULES}
 ${tp.length?`- Maak alleen kaarten over deze onderwerpen:\n${tp.map(t=>'  * '+t).join('\n')}\n- Staat een onderwerp niet in de tekst, sla het dan over.\n`:''}- Antwoord alleen met JSON in precies dit formaat, zonder uitleg ervoor of erna:
-{"kaarten":[{"voorkant":"...","achterkant":"..."}]}
+{"stapelnaam":"korte naam voor deze stapel","kaarten":[{"voorkant":"...","achterkant":"..."}]}
 
 TEKST:
-${text||''}`}
-function parseCards(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```\s*$/,'').trim();const str=v=>String(v??'').trim();
+`}
+function parseReply(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```\s*$/,'').trim();const str=v=>String(v??'').trim();
  const i=t.search(/[\[{]/),j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
  if(i>=0&&j>i){try{const o=JSON.parse(t.slice(i,j+1));const a=Array.isArray(o)?o:(o.kaarten||o.cards||o.flashcards||[]);
-  const r=a.map(x=>Array.isArray(x)?{f:str(x[0]),b:str(x[1])}:{f:str(x.voorkant??x.front??x.vraag??x.question??x.f),b:str(x.achterkant??x.back??x.antwoord??x.answer??x.b)}).filter(c=>c.f&&c.b);if(r.length)return r}catch(e){}}
- return t.split('\n').map(l=>{const m=l.split(/\t| \| |;/);return m.length>=2?{f:str(m[0]).replace(/^[-*\d.)\s]+/,''),b:str(m.slice(1).join(' '))}:null}).filter(c=>c&&c.f&&c.b)}
-$('#prCopy').onclick=()=>copy(mkPrompt($('#topics').value,''),'Prompt gekopieerd. Plak je tekst eronder in de AI-chat.');
+  const cards=a.map(x=>Array.isArray(x)?{f:str(x[0]),b:str(x[1])}:{f:str(x.voorkant??x.front??x.vraag??x.question??x.f),b:str(x.achterkant??x.back??x.antwoord??x.answer??x.b)}).filter(c=>c.f&&c.b);
+  return{cards,name:Array.isArray(o)?'':str(o.stapelnaam||o.deck||o.naam),msg:Array.isArray(o)?'':str(o.bericht||o.message)}}catch(e){}}
+ const cards=t.split('\n').map(l=>{const m=l.split(/\t| \| |;/);return m.length>=2?{f:str(m[0]).replace(/^[-*\d.)\s]+/,''),b:str(m.slice(1).join(' '))}:null}).filter(c=>c&&c.f&&c.b);
+ return{cards,name:'',msg:cards.length?'':t}}
+$('#prCopy').onclick=()=>copy(mkPrompt($('#topics').value),'Prompt gekopieerd. Plak je tekst eronder in de AI-chat.');
 $('#prFile').onchange=async e=>{const f=e.target.files[0];if(f)$('#prRes').value=await f.text()};
-$('#prGo').onclick=()=>{const t=target();if(!t)return;const c=parseCards($('#prRes').value);if(!c.length)return status('Geen kaartjes gevonden in het antwoord. Plak het volledige antwoord van de AI.');review(c,t)};
-function chunks(text,max=9000){const ps=text.split(/\n\s*\n/),out=[];let cur='';ps.forEach(p=>{if((cur+'\n\n'+p).length>max&&cur){out.push(cur);cur=p}else cur=cur?cur+'\n\n'+p:p});if(cur)out.push(cur);return out}
-const aiReady=()=>S.settings.key&&S.settings.model&&S.settings.base;
-$('#aiGo').onclick=async()=>{const t=target();if(!t)return;if(!aiReady()){setTab('ai');return toast('Stel eerst de AI-verbinding in')}
- const text=$('#aiText').value.trim();if(!text)return toast('Plak eerst je tekst');const parts=chunks(text);const all=[];const btn=$('#aiGo');btn.disabled=true;
- try{for(let k=0;k<parts.length;k++){status(parts.length>1?`AI is bezig met deel ${k+1} van ${parts.length}…`:'AI is bezig…');all.push(...parseCards(await llm(mkPrompt($('#topics').value,parts[k]))))}
-  status('');if(!all.length)return status('De AI gaf geen bruikbare kaartjes terug. Probeer het opnieuw of gebruik een ander model.');review(all,t)}
- catch(e){status(e.message)}finally{btn.disabled=false}};
+$('#prGo').onclick=()=>{const r=parseReply($('#prRes').value);if(!r.cards.length)return status('Geen kaartjes gevonden in het antwoord. Plak het volledige antwoord van de AI.');review(r.cards,r.name,()=>{$('#prRes').value=''})};
+/* excel */
+const libs={};function lib(url){return libs[url]||(libs[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{delete libs[url];no(new Error('Laden mislukt, controleer je internet'))};document.head.append(s)}))}
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',MAMMOTH_URL='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',PDF_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+$('#xlGo').onclick=async()=>{const f=$('#xlFile').files[0];if(!f)return toast('Kies eerst een bestand');
+ try{status('Bestand lezen…');await lib(XLSX_URL);const wb=XLSX.read(await f.arrayBuffer());const out=[];
+  wb.SheetNames.forEach(sn=>{let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});if($('#xlHead').checked)rows=rows.slice(1);
+   rows.forEach(r=>{const c=r.map(x=>String(x).trim()).filter(Boolean);if(c.length>=2)out.push({f:c[0],b:c[1]})})});
+  status('');if(!out.length)return status('Geen rijen met twee gevulde kolommen gevonden.');review(out,f.name.replace(/\.[^.]+$/,''),()=>{$('#xlFile').value=''})}catch(e){status('Fout: '+e.message)}};
 
-/* ---------- AI ---------- */
+/* ---------- AI-chat ---------- */
+let chat={msgs:[],files:[],busy:false};
+const SYS=`Je helpt de gebruiker flashcards te maken om studiemateriaal te leren. De gebruiker typt of spreekt tekst in, of voegt documenten toe.
+
+${RULES}
+- Vraagt de gebruiker om kaarten over iets dat niet in het aangeleverde materiaal staat, maak die dan niet en zeg dat in "bericht".
+- Bij een vervolgvraag maak je alleen nieuwe kaarten; herhaal eerdere kaarten niet.
+- Stelt de gebruiker alleen een vraag, of is er nog geen materiaal, geef dan een lege lijst kaarten en antwoord in "bericht".
+- Antwoord altijd alleen met JSON in precies dit formaat, zonder tekst ervoor of erna:
+{"bericht":"korte toelichting voor de gebruiker","stapelnaam":"korte naam voor deze stapel","kaarten":[{"voorkant":"...","achterkant":"..."}]}`;
+function renderChat(){const L=$('#chatLog');if(!chat.msgs.length&&!L.children.length)L.innerHTML=`<div class="intro"><b>Maak kaartjes met AI</b><ul><li>Plak of typ een tekst, of spreek hem in met de microfoon van je toetsenbord.</li><li>Voeg een Word-, PDF- of tekstbestand toe.</li><li>Noem eventueel de onderwerpen die je wilt.</li></ul><p class="mute" style="margin:8px 0 0">De AI gebruikt alleen jouw materiaal. Je keurt elk kaartje goed en kiest daarna de stapel.</p></div>`;drawChips()}
+function bubble(cls,text,att){const m=document.createElement('div');m.className='msg '+cls;m.textContent=text;if(att&&att.length){const a=document.createElement('span');a.className='att';a.textContent='Bijlage: '+att.join(', ');m.append(a)}$('#chatLog').append(m);m.scrollIntoView({block:'end',behavior:'smooth'});return m}
+function drawChips(){$('#chips').innerHTML=chat.files.map(f=>`<span>${esc(f.name)}</span>`).join('')}
+async function readDoc(f){const ext=f.name.split('.').pop().toLowerCase();
+ if(ext==='docx'){await lib(MAMMOTH_URL);return(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
+ if(ext==='pdf'){await lib(PDF_URL);pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let out=[];
+  for(let p=1;p<=pdf.numPages;p++){const c=await(await pdf.getPage(p)).getTextContent();out.push(c.items.map(i=>i.str).join(' '))}return out.join('\n\n')}
+ return await f.text()}
+$('#chatFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){try{toast(`${f.name} lezen…`);const text=(await readDoc(f)).trim();if(!text){toast(`Geen tekst gevonden in ${f.name}`);continue}chat.files.push({name:f.name,text});drawChips()}catch(err){toast(`${f.name}: ${err.message}`)}}};
+$('#chatNew').onclick=()=>{chat={msgs:[],files:[],busy:false};$('#chatLog').innerHTML='';$('#chatIn').value='';renderChat()};
+$('#chatSend').onclick=async()=>{if(chat.busy)return;if(!aiReady()){toast('Stel eerst de AI-verbinding in bij Instellingen');return}
+ const text=$('#chatIn').value.trim();if(!text&&!chat.files.length)return toast('Typ iets of voeg een document toe');
+ const files=chat.files;chat.files=[];drawChips();$('#chatIn').value='';$('.intro')?.remove();
+ const content=[text,...files.map(f=>`[Document: ${f.name}]\n${f.text}`)].filter(Boolean).join('\n\n');
+ bubble('u',text||'(document)',files.map(f=>f.name));chat.msgs.push({role:'user',content});
+ const w=bubble('a wait','Bezig met kaartjes maken…');chat.busy=true;$('#chatSend').disabled=true;
+ try{const raw=await llm(SYS,chat.msgs);chat.msgs.push({role:'assistant',content:raw});w.remove();const r=parseReply(raw);
+  const m=bubble('a',r.msg||(r.cards.length?`Ik heb ${r.cards.length} kaartjes voorgesteld.`:'Ik kon hier geen kaartjes van maken.'));
+  if(r.cards.length){const b=document.createElement('button');b.className='pri';b.textContent=`Bekijk ${r.cards.length} ${r.cards.length===1?'kaartje':'kaartjes'}`;b.onclick=()=>review(r.cards,r.name,null,'chat');m.append(b)}}
+ catch(e){chat.msgs.pop();w.remove();bubble('a',e.message)}finally{chat.busy=false;$('#chatSend').disabled=false}};
+
+/* ---------- AI-verbinding ---------- */
+const aiReady=()=>S.settings.aiOn&&S.settings.key&&S.settings.model&&S.settings.base;
 function hdr(){const s=S.settings;return PROV[s.prov].k==='an'?{'content-type':'application/json','x-api-key':s.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json','authorization':'Bearer '+s.key}}
 const base=()=>S.settings.base.replace(/\/+$/,'');
-async function call(path,opt){let r;try{r=await fetch(base()+path,opt)}catch(e){throw new Error('Geen verbinding met de AI-dienst. Controleer het API-adres en je internet. In de Claude-preview zijn externe verbindingen geblokkeerd: gebruik daar de kopieer-prompt.')}
+async function call(path,opt){let r;try{r=await fetch(base()+path,opt)}catch(e){throw new Error('Geen verbinding met de AI-dienst. Controleer het API-adres en je internet.')}
  let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(`Fout ${r.status}: ${(j&&(j.error?.message||j.message||j[0]?.error?.message))||r.statusText||'onbekend'}`);return j}
-async function llm(p){const s=S.settings;if(PROV[s.prov].k==='an'){const j=await call('/messages',{method:'POST',headers:hdr(),body:JSON.stringify({model:s.model,max_tokens:8000,messages:[{role:'user',content:p}]})});return(j.content||[]).map(c=>c.text||'').join('')}
- const j=await call('/chat/completions',{method:'POST',headers:hdr(),body:JSON.stringify({model:s.model,messages:[{role:'user',content:p}],temperature:0.2})});return j.choices?.[0]?.message?.content||''}
+async function llm(system,msgs){const s=S.settings;if(PROV[s.prov].k==='an'){const j=await call('/messages',{method:'POST',headers:hdr(),body:JSON.stringify({model:s.model,max_tokens:8000,system,messages:msgs})});return(j.content||[]).map(c=>c.text||'').join('')}
+ const j=await call('/chat/completions',{method:'POST',headers:hdr(),body:JSON.stringify({model:s.model,messages:[{role:'system',content:system},...msgs]})});return j.choices?.[0]?.message?.content||''}
 
 /* ---------- Beoordelen ---------- */
 let R=null;
-function review(cards,t){const d=t.id?deckById(t.id):null;const have=new Set((d?.cards||[]).map(c=>c.f+'\u0000'+c.b));
- R={t,items:cards.map(c=>({f:c.f,b:c.b,s:null,dup:have.has(c.f+'\u0000'+c.b)}))};show('review');drawReview()}
-function drawReview(){$('#rvList').innerHTML=R.items.map((c,i)=>`<div class="rv ${c.s||''}" data-i="${i}"><div class="lb">Voorkant</div><textarea data-k="f">${esc(c.f)}</textarea><div class="lb">Achterkant</div><textarea data-k="b">${esc(c.b)}</textarea><div class="ch"><button class="bn" data-v="no">Afkeuren</button><button class="bk" data-v="ok">Goedkeuren</button>${c.dup?'<span class="dup">Staat al in deze stapel</span>':''}</div></div>`).join('');sumReview()}
+function review(cards,name,onSaved,back='add'){const sel=addDeck&&deckById(addDeck)&&!name?addDeck:'__new';
+ R={items:cards.map(c=>({f:c.f,b:c.b,s:null})),onSaved,back};$('#rvDeck').innerHTML=deckOpts(sel);$('#rvNew').value=name||'';$('#rvNew').hidden=sel!=='__new';show('review');drawReview()}
+$('#rvDeck').onchange=e=>{$('#rvNew').hidden=e.target.value!=='__new';drawReview()};
+function dupSet(){const d=deckById($('#rvDeck').value);return new Set((d?.cards||[]).map(c=>c.f+'\u0000'+c.b))}
+function drawReview(){const have=dupSet();$('#rvList').innerHTML=R.items.map((c,i)=>`<div class="rv ${c.s||''}" data-i="${i}"><div class="lb">Voorkant</div><textarea data-k="f">${esc(c.f)}</textarea><div class="lb">Achterkant</div><textarea data-k="b">${esc(c.b)}</textarea><div class="ch"><button class="bn" data-v="no">Afkeuren</button><button class="bk" data-v="ok">Goedkeuren</button>${have.has(c.f+'\u0000'+c.b)?'<span class="dup">Staat al in deze stapel</span>':''}</div></div>`).join('');sumReview()}
 function sumReview(){const ok=R.items.filter(c=>c.s==='ok').length,no=R.items.filter(c=>c.s==='no').length,open=R.items.length-ok-no;
  $('#rvSum').textContent=`${R.items.length} kaartjes · ${ok} goedgekeurd · ${no} afgekeurd · ${open} nog te beoordelen`;const b=$('#rvSave');b.disabled=!ok||open>0;b.textContent=open?`Nog ${open} te beoordelen`:`Opslaan (${ok})`}
 $('#rvList').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const row=b.closest('.rv'),c=R.items[row.dataset.i];c.s=c.s===b.dataset.v?null:b.dataset.v;row.className='rv '+(c.s||'');sumReview()});
 $('#rvList').addEventListener('input',e=>{const ta=e.target.closest('textarea');if(!ta)return;R.items[ta.closest('.rv').dataset.i][ta.dataset.k]=ta.value});
 $('#rvAllOk').onclick=()=>{R.items.forEach(c=>c.s='ok');drawReview()};$('#rvAllNo').onclick=()=>{R.items.forEach(c=>c.s='no');drawReview()};
-$('#rvCancel').onclick=()=>confirmBox('Annuleren?','De kaartjes in deze controle worden niet opgeslagen.','Weggooien',()=>{R=null;show('add')});
-$('#rvSave').onclick=()=>{let d=R.t.id?deckById(R.t.id):null;if(!d){d={id:uid(),name:R.t.name,cards:[]};S.decks.push(d)}
- const have=new Set(d.cards.map(c=>c.f+'\u0000'+c.b));let n=0;R.items.filter(c=>c.s==='ok').forEach(c=>{const f=c.f.trim(),b=c.b.trim(),k=f+'\u0000'+b;if(f&&b&&!have.has(k)){have.add(k);d.cards.push({id:uid(),f,b});n++}});
- save();R=null;$('#aiText').value='';$('#prRes').value='';$('#xlFile').value='';toast(`${n} ${n===1?'kaartje':'kaartjes'} opgeslagen in ${d.name}`);show('home')};
+$('#rvCancel').onclick=()=>confirmBox('Terug zonder opslaan?','De kaartjes in deze controle worden niet opgeslagen.','Terug',()=>{const b=R.back;R=null;show(b)});
+$('#rvSave').onclick=()=>{let id=$('#rvDeck').value,d;if(id==='__new'){const n=$('#rvNew').value.trim();if(!n){toast('Geef de nieuwe stapel een naam');$('#rvNew').focus();window.scrollTo(0,0);return}d={id:uid(),name:n,cards:[]};S.decks.push(d)}else d=deckById(id);
+ const have=dupSet();let n=0;R.items.filter(c=>c.s==='ok').forEach(c=>{const f=c.f.trim(),b=c.b.trim(),k=f+'\u0000'+b;if(f&&b&&!have.has(k)){have.add(k);d.cards.push({id:uid(),f,b});n++}});
+ save();R.onSaved&&R.onSaved();const back=R.back;R=null;toast(`${n} ${n===1?'kaartje':'kaartjes'} opgeslagen in ${d.name}`);show(back==='chat'?'chat':'home')};
 
 /* ---------- Stapel beheren ---------- */
 let cur=null;
@@ -379,7 +456,7 @@ function drawDeck(){const q=$('#dkSearch').value.trim().toLowerCase();const list
  $('#dkList').innerHTML=list.map(c=>`<div class="crd"><div class="t">${esc(c.f)}<span>${esc(c.b)}</span></div><button data-e="${c.id}">Bewerk</button><button class="danger" data-d="${c.id}">Wis</button></div>`).join('')}
 $('#dkSearch').oninput=drawDeck;
 $('#dkName').onchange=e=>{const n=e.target.value.trim();if(n){cur.name=n;save()}else e.target.value=cur.name};
-$('#dkStudy').onclick=()=>startStudy(cur.id);$('#dkAdd').onclick=()=>{addDeck=cur.id;show('add')};
+$('#dkStudy').onclick=()=>startStudy(cur.id);$('#dkAdd').onclick=()=>{addDeck=cur.id;tab='man';show('add')};
 $('#dkDel').onclick=()=>confirmBox('Stapel verwijderen?',`"${cur.name}" en alle ${cur.cards.length} kaartjes worden gewist.`,'Verwijderen',()=>{S.decks=S.decks.filter(d=>d!==cur);save();show('home')});
 $('#dkList').addEventListener('click',e=>{const del=e.target.closest('[data-d]'),ed=e.target.closest('[data-e]');
  if(del){cur.cards=cur.cards.filter(c=>c.id!==del.dataset.d);save();drawDeck()}
@@ -388,10 +465,11 @@ $('#dkList').addEventListener('click',e=>{const del=e.target.closest('[data-d]')
   dialog('Kaartje bewerken',box,[['Annuleren'],['Opslaan',()=>{const f=box.querySelector('#eF').value.trim(),b=box.querySelector('#eB').value.trim();if(f&&b){c.f=f;c.b=b;save();drawDeck()}},'pri']])}});
 
 /* ---------- Instellingen ---------- */
-function renderSettings(){const s=S.settings;$$('[name=dir]').forEach(r=>r.checked=r.value===s.dir);
+function renderSettings(){const s=S.settings;$$('[name=dir]').forEach(r=>r.checked=r.value===s.dir);$('#sAiOn').checked=!!s.aiOn;$('#aiCfg').hidden=!s.aiOn;
  $('#sProv').innerHTML=Object.entries(PROV).map(([k,p])=>`<option value="${k}">${esc(p.n)}</option>`).join('');$('#sProv').value=s.prov;
  $('#sBase').value=s.base;$('#sKey').value=s.key;$('#sModel').value=s.model;$('#sStatus').textContent=''}
 $$('[name=dir]').forEach(r=>r.onchange=()=>{S.settings.dir=r.value;save()});
+$('#sAiOn').onchange=e=>{S.settings.aiOn=e.target.checked;$('#aiCfg').hidden=!e.target.checked;save();if(e.target.checked)toast('In Toevoegen staat nu het tabblad AI-chat')};
 $('#sProv').onchange=e=>{S.settings.prov=e.target.value;S.settings.base=PROV[e.target.value].base;S.settings.model='';$('#sBase').value=S.settings.base;$('#sModel').value='';$('#mList').innerHTML='';save()};
 $('#sBase').onchange=e=>{S.settings.base=e.target.value.trim();save()};
 $('#sKey').onchange=e=>{S.settings.key=e.target.value.trim();save()};
@@ -402,7 +480,7 @@ $('#sModels').onclick=async()=>{grab();const o=$('#sStatus');if(!S.settings.key)
  try{const j=await call('/models',{headers:hdr()});const ids=(j.data||j.models||[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
   $('#mList').innerHTML=ids.map(i=>`<option value="${esc(i)}">`).join('');o.textContent=ids.length?`${ids.length} modellen gevonden. Tik op het modelveld om er een te kiezen.`:'Geen modellen gevonden; typ de modelnaam zelf.'}catch(e){o.textContent=e.message}};
 $('#sTest').onclick=async()=>{grab();const o=$('#sStatus');if(!aiReady())return o.textContent='Vul API-adres, sleutel en model in.';o.textContent='Testen…';
- try{const r=await llm('Antwoord alleen met het woord: OK');o.textContent='Verbinding werkt. Antwoord van het model: '+r.trim().slice(0,60)}catch(e){o.textContent=e.message}};
+ try{const r=await llm('Je bent een testassistent.',[{role:'user',content:'Antwoord alleen met het woord: OK'}]);o.textContent='Verbinding werkt. Antwoord van het model: '+r.trim().slice(0,60)}catch(e){o.textContent=e.message}};
 function copy(text,msg){const done=()=>toast(msg);if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallback(text,done))}else fallback(text,done)}
 function fallback(text,done){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();ok?done():toast('Kopiëren lukte niet')}
 const backup=()=>JSON.stringify({app:'flashcards',version:1,decks:S.decks},null,1);
@@ -410,7 +488,7 @@ $('#bkCopy').onclick=()=>copy(backup(),'Back-up gekopieerd. Plak hem bijvoorbeel
 $('#bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=`flashcards-backup-${new Date().toLocaleDateString('nl-NL').replace(/\//g,'-')}.json`;document.body.append(a);a.click();a.remove()}catch(e){toast('Downloaden lukte niet; gebruik Kopieer back-up')}};
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.decks))throw 0;
  confirmBox('Back-up terugzetten?',`Je huidige kaartjes worden vervangen door ${o.decks.length} stapels uit de back-up.`,'Terugzetten',()=>{S.decks=o.decks.map(d=>({id:d.id||uid(),name:String(d.name||'Stapel'),cards:(d.cards||[]).filter(c=>c&&c.f&&c.b).map(c=>({id:c.id||uid(),f:String(c.f),b:String(c.b)}))}));save();toast('Back-up teruggezet');show('home')})}catch(err){toast('Dit is geen geldige back-up')}e.target.value=''};
-$('#wipe').onclick=()=>confirmBox('Alles wissen?','Alle stapels en kaartjes worden van dit toestel gewist. Je AI-instellingen blijven bewaard.','Alles wissen',()=>{S.decks=[];save();show('home')});
+$('#wipe').onclick=()=>confirmBox('Alle kaartjes wissen?','Alle stapels en kaartjes worden van dit toestel gewist. Je instellingen blijven bewaard.','Alles wissen',()=>{S.decks=[];save();show('home')});
 
 show('home');
 }
