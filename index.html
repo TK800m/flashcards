@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACS0lEQVR42u3dsVHDQBBA0dONI4ohYghMYIqALggohYAu7CKckDAkVjHEBCQMY5Mh7e6934Cl82N1EhhP292pSefqlkBwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwSHBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcChmm6TH/fhwXe/N2B/mUMczpftXkyVZxCSSCUd5FtGIdDKcb24co8kIctbdGjl3t7Iqh2PksbH6CpgcyonD2Fh3HUwOwSE4BIfaoL+VfTsW3Ie+vMKBxYWen/IR2WCBSOg9xyAyfhGBg4zEPjoZfLiVVSocI4+NFMPD5FA8HMZG/OFhcggOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsGh5lP2Sbq7n33+G47QLH4eUj0iLiuqgiPg2EhxbCaH4BAc6e4LbEjVPOeIPjw854DDh/RdVgSH4BAcgkNwSHAIDrVhH4K9f3z+90vc3lzBgcVfLzQyEZcVVcGx2NhY8RXhEByCY7GW3x7akEolbmW/f5Q954DDO+eyIjgEh+AQHIJDgkNwCA7BITh0tv1hhkMmhzKMDTgEh7EBBxlwkNH8JRgWcCgeCziYsOcQHIJDcGhkHPW+uqbeOpgcConD8Ai+AiaHouIYeXjEP/dujZx16MvKaD6ynO+03Z2a71/CIj6OwkQyTseIOGTPITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwSG11r4Af0N8HCCWh7UAAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACS0lEQVR42u3dsVHDQBBA0dONI4ohYghMYIqALggohYAu7CKckDAkVjHEBCQMY5Mh7e6934Cl82N1EhhP292pSefqlkBwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwSHBITgEh+AQHIJDcAgOwSE4JDgEh+AQHIJDcChmm6TH/fhwXe/N2B/mUMczpftXkyVZxCSSCUd5FtGIdDKcb24co8kIctbdGjl3t7Iqh2PksbH6CpgcyonD2Fh3HUwOwSE4BIfaoL+VfTsW3Ie+vMKBxYWen/IR2WCBSOg9xyAyfhGBg4zEPjoZfLiVVSocI4+NFMPD5FA8HMZG/OFhcggOwSE4BIfgEByCQ3AIDsEhwSE4BIfgEByCQ3AIDsGh5lP2Sbq7n33+G47QLH4eUj0iLiuqgiPg2EhxbCaH4BAc6e4LbEjVPOeIPjw854DDh/RdVgSH4BAcgkNwSHAIDrVhH4K9f3z+90vc3lzBgcVfLzQyEZcVVcGx2NhY8RXhEByCY7GW3x7akEolbmW/f5Q954DDO+eyIjgEh+AQHIJDgkNwCA7BITh0tv1hhkMmhzKMDTgEh7EBBxlwkNH8JRgWcCgeCziYsOcQHIJDcGhkHPW+uqbeOpgcConD8Ai+AiaHouIYeXjEP/dujZx16MvKaD6ynO+03Z2a71/CIj6OwkQyTseIOGTPITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDcEhwCA7BITgEh+AQHIJDcAgOCQ7BITgEh+AQHIJDcAgOwSG11r4Af0N8HCCWh7UAAAAASUVORK5CYII=">
+<title>Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rustig studiehulpmiddel, één taak per scherm
+   IDEA: een stapel systeemkaartjes op tafel
+   PICTURE: de kaart zelf, groot, indigo vraagzijde, witte antwoordzijde
+   COLOUR and TYPE: wit/inkt, indigo dominant, groen = wist ik, rood = wist ik niet; Atkinson Hyperlegible
+   LAYOUT: één kolom, max 640px, knoppen onderaan binnen duimbereik */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111217);--soft:light-dark(#f3f3f7,#1a1b22);--ink:light-dark(#17181d,#ecedf2);--mute:light-dark(#5d606b,#a0a3af);--line:light-dark(#dedfe6,#2d2f3a);--pri:light-dark(#3a3fd1,#7d82ff);--pink:light-dark(#ffffff,#0e0f2a);--ok:light-dark(#11784a,#4fd39a);--no:light-dark(#c2361f,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{line-height:1.1;margin:0;text-wrap:balance}h2{font-size:28px}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+button.pri{background:var(--pri);color:var(--pink);border-color:var(--pri);font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+label{display:block;font-weight:700;margin:16px 0 6px}
+.mute{color:var(--mute);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px}
+.top h1{font-size:20px;flex:1}.top h1 button{border:0;background:none;padding:0;font-weight:700;font-size:20px}
+.ico{display:inline-flex;align-items:center;gap:6px}.ico svg{width:20px;height:20px}
+</style>
+<header class="top"><div class="wrap">
+ <h1><button id="goHome">Flashcards</button></h1>
+ <button class="ico" id="goAdd" aria-label="Kaartjes toevoegen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Toevoegen</button>
+ <button class="ico" id="goSet" aria-label="Instellingen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+
+<style>
+.deck{display:flex;align-items:center;gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.deck .nm{flex:1}.deck .nm b{display:block;font-size:19px}
+.empty{margin:32px 0;padding:28px;border-radius:20px;background:var(--soft);text-align:center}
+.empty .stackpic{width:120px;height:90px;margin:0 auto 16px;position:relative}
+.empty .stackpic i{position:absolute;inset:0;border-radius:12px;background:var(--pri)}
+.empty .stackpic i:first-child{transform:rotate(-8deg) translate(-8px,4px);opacity:.35}
+.empty .stackpic i:nth-child(2){transform:rotate(5deg) translate(6px,0);opacity:.6}
+</style>
+<main class="wrap">
+<section id="v-home">
+ <h2 style="margin:24px 0 4px">Mijn stapels</h2>
+ <p class="mute" style="margin:0" id="homeSub"></p>
+ <div id="deckList"></div>
+</section>
+
+<style>
+.prog{display:flex;align-items:center;gap:12px;margin:16px 0 12px}.prog span{white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .25s}
+.stage{position:relative;height:min(58vh,460px);touch-action:none;user-select:none;-webkit-user-select:none}
+.drag{position:absolute;inset:0;transition:transform .22s ease;perspective:1400px}
+.drag.live{transition:none}
+.flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .35s ease}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:22px;display:flex;flex-direction:column;overflow:auto;box-shadow:0 1px 0 var(--line),0 12px 30px rgba(20,22,60,.14)}
+.face small{font-size:13px;opacity:.8}
+.face p{margin:auto 0;font-size:clamp(20px,5.2vw,28px);line-height:1.3;overflow-wrap:anywhere;white-space:pre-wrap}
+.fq{background:var(--pri);color:var(--pink)}
+.fa{background:var(--bg);border:2px solid var(--pri);transform:rotateY(180deg)}
+.fa .q{font-size:15px;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{position:absolute;top:18px;padding:6px 12px;border-radius:10px;font-weight:700;font-size:18px;opacity:0;border:3px solid}
+.tag.k{right:18px;color:var(--ok);border-color:var(--ok);transform:rotate(8deg)}.tag.n{left:18px;color:var(--no);border-color:var(--no);transform:rotate(-8deg)}
+.acts{display:flex;gap:10px;margin-top:16px}.acts button{flex:1;min-height:54px}
+.bn{color:var(--no);border-color:var(--no)!important;background:transparent!important;font-weight:700}
+.bk{color:var(--ok);border-color:var(--ok)!important;background:transparent!important;font-weight:700}
+.hint{text-align:center;margin:10px 0 0}
+.done{text-align:center;padding:40px 0}.done h2{font-size:34px;margin-bottom:8px}
+</style>
+<section id="v-study" hidden>
+ <div class="prog"><button id="stopStudy" aria-label="Stoppen">Stop</button><div class="bar"><i id="progBar"></i></div><span class="mute" id="progTxt"></span></div>
+ <div id="studyArea">
+  <div class="stage" id="stage">
+   <div class="drag" id="drag"><div class="flip" id="flip">
+    <div class="face fq"><small id="dirLbl"></small><p id="qText"></p><small>Tik om het antwoord te zien</small></div>
+    <div class="face fa"><div class="q" id="qSmall"></div><p id="aText"></p><small class="mute">Swipe: links = wist ik niet, rechts = wist ik</small></div>
+   </div><div class="tag n" id="tagN">Wist ik niet</div><div class="tag k" id="tagK">Wist ik</div></div>
+  </div>
+  <div class="acts" id="actQ"><button class="pri" id="showA">Toon antwoord</button></div>
+  <div class="acts" id="actA" hidden><button class="bn" id="bNo">Wist ik niet</button><button class="bk" id="bYes">Wist ik</button></div>
+ </div>
+ <div class="done" id="doneArea" hidden><h2>Alles gekend</h2><p class="mute" id="doneTxt"></p><div class="acts"><button id="again">Opnieuw</button><button class="pri" id="doneHome">Naar overzicht</button></div></div>
+</section>
+
+<style>
+.tabs{display:flex;gap:6px;margin:16px 0 4px;overflow-x:auto}.tabs button{flex:none;border-radius:999px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps{padding-left:20px;margin:8px 0}.steps li{margin:4px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.status{margin-top:12px;min-height:24px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400}.chk input{width:22px;height:22px}
+</style>
+<section id="v-add" hidden>
+ <h2 style="margin-top:24px">Kaartjes toevoegen</h2>
+ <label for="tDeck">In stapel</label>
+ <select id="tDeck"></select>
+ <input id="tNew" placeholder="Naam van de nieuwe stapel" style="margin-top:8px">
+ <div class="tabs" role="tablist">
+  <button role="tab" data-tab="xl" aria-selected="true">Excel</button>
+  <button role="tab" data-tab="ai">AI met API-sleutel</button>
+  <button role="tab" data-tab="pr">Kopieer-prompt</button>
+ </div>
+ <div data-panel="xl">
+  <p class="mute">Elke rij met twee gevulde kolommen wordt één kaartje: eerste kolom voorkant, tweede kolom achterkant. Je ziet ze eerst ter controle.</p>
+  <label for="xlFile">Excel- of CSV-bestand</label>
+  <input type="file" id="xlFile" accept=".xlsx,.xls,.csv,.ods">
+  <label class="chk"><input type="checkbox" id="xlHead"> Eerste rij is een kopregel (overslaan)</label>
+  <div class="row"><button class="pri" id="xlGo">Lees bestand</button></div>
+ </div>
+ <div data-panel="ai" hidden>
+  <p class="mute">De AI maakt kaartjes uitsluitend uit jouw tekst. Je keurt elk kaartje goed voordat het wordt opgeslagen.</p>
+  <div id="aiNoKey" class="status" hidden>Nog geen AI-verbinding ingesteld. <button id="toSet">Naar instellingen</button></div>
+  <label for="aiText">Jouw tekst</label>
+  <textarea id="aiText" placeholder="Plak hier je samenvatting of tekst" style="min-height:180px"></textarea>
+  <label for="aiDoc">Of kies een Word-bestand</label>
+  <input type="file" id="aiDoc" accept=".docx">
+ </div>
+ <div data-panel="pr" hidden>
+  <ol class="steps">
+   <li>Tik op <b>Kopieer prompt</b>.</li>
+   <li>Plak de prompt in een AI-chat naar keuze en plak je tekst eronder.</li>
+   <li>Kopieer het antwoord van de AI en plak het hieronder, of upload het als bestand.</li>
+  </ol>
+ </div>
+ <div id="topicBox" hidden>
+  <label for="topics">Onderwerpen (optioneel)</label>
+  <textarea id="topics" placeholder="Eén onderwerp per regel. Leeg = alle belangrijke feiten uit de tekst." style="min-height:90px"></textarea>
+ </div>
+ <div data-panel="ai" hidden><div class="row"><button class="pri" id="aiGo">Maak kaartjes</button></div></div>
+ <div data-panel="pr" hidden>
+  <div class="row"><button class="pri" id="prCopy">Kopieer prompt</button></div>
+  <label for="prRes">Antwoord van de AI</label>
+  <textarea id="prRes" placeholder="Plak hier het antwoord"></textarea>
+  <input type="file" id="prFile" accept=".json,.txt,.csv" style="margin-top:8px">
+  <div class="row"><button class="pri" id="prGo">Verwerk antwoord</button></div>
+ </div>
+ <div class="status mute" id="addStatus" role="status"></div>
+</section>
+
+<style>
+.rvhead{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:3;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line)}
+.rv{padding:14px 0;border-bottom:1px solid var(--line)}
+.rv textarea{min-height:56px;margin-bottom:6px}
+.rv .lb{font-size:13px;color:var(--mute);margin:2px 0}
+.rv .ch{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rv.ok{box-shadow:inset 4px 0 0 var(--ok);padding-left:12px}.rv.no{box-shadow:inset 4px 0 0 var(--no);padding-left:12px;opacity:.6}
+.rv.ok .bk{background:var(--ok)!important;color:var(--bg)}.rv.no .bn{background:var(--no)!important;color:var(--bg)}
+.dup{font-size:13px;color:var(--no)}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:10px}.savebar .pri{flex:1}
+</style>
+<section id="v-review" hidden>
+ <div class="rvhead">
+  <h2 style="font-size:24px">Kaartjes beoordelen</h2>
+  <p class="mute" style="margin:4px 0 8px" id="rvSum"></p>
+  <div class="row" style="margin:0"><button id="rvAllOk">Alles goedkeuren</button><button id="rvAllNo">Alles afkeuren</button></div>
+ </div>
+ <div id="rvList"></div>
+ <div class="savebar"><button id="rvCancel">Annuleren</button><button class="pri" id="rvSave">Opslaan</button></div>
+</section>
+
+<style>
+.crd{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.crd .t{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}.crd .t span{display:block;color:var(--mute);font-size:15px}
+.crd button{min-height:40px;padding:6px 10px;font-size:14px}
+.danger{color:var(--no);border-color:var(--no)}
+</style>
+<section id="v-deck" hidden>
+ <label for="dkName" style="margin-top:24px">Naam van de stapel</label>
+ <input id="dkName">
+ <div class="row"><button class="pri" id="dkStudy">Leren</button><button id="dkAdd">Kaartjes toevoegen</button></div>
+ <label for="dkSearch">Zoeken</label>
+ <input id="dkSearch" type="search" placeholder="Zoek in kaartjes">
+ <p class="mute" id="dkCount"></p>
+ <div id="dkList"></div>
+ <div class="row" style="margin-top:28px"><button class="danger" id="dkDel">Stapel verwijderen</button></div>
+</section>
+
+<section id="v-settings" hidden>
+ <h2 style="margin-top:24px">Instellingen</h2>
+ <label>Leerrichting</label>
+ <label class="chk"><input type="radio" name="dir" value="both"> Beide richtingen</label>
+ <label class="chk"><input type="radio" name="dir" value="fb"> Alleen voorkant → achterkant</label>
+ <label class="chk"><input type="radio" name="dir" value="bf"> Alleen achterkant → voorkant</label>
+
+ <h2 style="margin-top:32px;font-size:22px">AI-verbinding</h2>
+ <p class="mute">Werkt met elke aanbieder die een OpenAI-compatibele API heeft, plus Anthropic. Je sleutel blijft alleen op dit toestel.</p>
+ <label for="sProv">Aanbieder</label>
+ <select id="sProv"></select>
+ <label for="sBase">API-adres</label>
+ <input id="sBase" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <label for="sKey">API-sleutel</label>
+ <input id="sKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+ <label class="chk"><input type="checkbox" id="sShow"> Sleutel tonen</label>
+ <label for="sModel">Model</label>
+ <input id="sModel" list="mList" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Modelnaam, of haal de lijst op">
+ <datalist id="mList"></datalist>
+ <div class="row"><button id="sModels">Modellen ophalen</button><button class="pri" id="sTest">Test verbinding</button></div>
+ <div class="status mute" id="sStatus" role="status"></div>
+
+ <h2 style="margin-top:32px;font-size:22px">Back-up</h2>
+ <p class="mute">Je kaartjes staan alleen in deze browser. Maak af en toe een back-up.</p>
+ <div class="row"><button id="bkCopy">Kopieer back-up</button><button id="bkDown">Download back-up</button></div>
+ <label for="bkFile">Back-up terugzetten</label>
+ <input type="file" id="bkFile" accept=".json,.txt">
+ <div class="row" style="margin-top:28px"><button class="danger" id="wipe">Alles wissen</button></div>
+</section>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(10,10,20,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.dlg>div{background:var(--bg);border-radius:18px;padding:20px;width:100%;max-width:520px;margin-bottom:env(safe-area-inset-bottom)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;max-width:90vw;text-align:center}
+</style>
+<div class="dlg" id="dlg" hidden><div><h2 style="font-size:22px" id="dlgT"></h2><div id="dlgB"></div><div class="row" id="dlgA"></div></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const KEY='flashcards_v1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const PROV={
+ openai:{n:'OpenAI',base:'https://api.openai.com/v1',k:'oa'},
+ anthropic:{n:'Anthropic (Claude)',base:'https://api.anthropic.com/v1',k:'an'},
+ gemini:{n:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',k:'oa'},
+ mistral:{n:'Mistral',base:'https://api.mistral.ai/v1',k:'oa'},
+ openrouter:{n:'OpenRouter (veel modellen)',base:'https://openrouter.ai/api/v1',k:'oa'},
+ custom:{n:'Eigen adres (OpenAI-compatibel)',base:'',k:'oa'}};
+let S=load();
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.decks)){d.settings=Object.assign(def().settings,d.settings||{});return d}}catch(e){}return def()}
+function def(){return{decks:[],settings:{dir:'both',prov:'openai',base:PROV.openai.base,model:'',key:''}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('Opslaan in deze browser lukte niet');return false}}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800)}
+function dialog(title,body,acts){$('#dlgT').textContent=title;const b=$('#dlgB');b.innerHTML='';if(typeof body==='string'){const p=document.createElement('p');p.textContent=body;b.append(p)}else if(body)b.append(body);
+ const a=$('#dlgA');a.innerHTML='';acts.forEach(([l,fn,cls])=>{const x=document.createElement('button');x.textContent=l;if(cls)x.className=cls;x.onclick=()=>{$('#dlg').hidden=true;fn&&fn()};a.append(x)});$('#dlg').hidden=false}
+function confirmBox(t,m,ok,fn){dialog(t,m,[['Annuleren'],[ok,fn,'pri']])}
+const deckById=id=>S.decks.find(d=>d.id===id);
+let view='home';
+function show(v){view=v;$$('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo(0,0);if(v==='home')renderHome();if(v==='settings')renderSettings();if(v==='add')renderAdd()}
+$('#goHome').onclick=()=>show('home');$('#goAdd').onclick=()=>{addDeck=null;show('add')};$('#goSet').onclick=()=>show('settings');
+
+/* ---------- Overzicht ---------- */
+function renderHome(){const L=$('#deckList');const n=S.decks.reduce((a,d)=>a+d.cards.length,0);
+ $('#homeSub').textContent=S.decks.length?`${S.decks.length} ${S.decks.length===1?'stapel':'stapels'}, ${n} kaartjes`:'';
+ if(!S.decks.length){L.innerHTML=`<div class="empty"><div class="stackpic"><i></i><i></i><i></i></div><b>Nog geen kaartjes</b><p class="mute">Voeg kaartjes toe uit een Excel-bestand, laat een AI ze maken uit je tekst, of gebruik de kopieer-prompt.</p><button class="pri" id="emptyAdd">Kaartjes toevoegen</button></div>`;$('#emptyAdd').onclick=()=>show('add');return}
+ L.innerHTML=S.decks.map(d=>`<div class="deck"><div class="nm"><b>${esc(d.name)}</b><span class="mute">${d.cards.length} kaartjes</span></div><button data-m="${d.id}">Beheren</button><button class="pri" data-s="${d.id}" ${d.cards.length?'':'disabled'}>Leren</button></div>`).join('');
+ L.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>startStudy(b.dataset.s));
+ L.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openDeck(b.dataset.m))}
+
+/* ---------- Leren ---------- */
+let st=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startStudy(id){const d=deckById(id);if(!d||!d.cards.length)return;const dirs=S.settings.dir==='both'?['fb','bf']:[S.settings.dir];
+ const items=shuffle(d.cards.flatMap(c=>dirs.map(x=>({c,x}))));st={id,q:items,next:[],round:1,roundTotal:items.length,all:items.length,flipped:false};
+ $('#studyArea').hidden=false;$('#doneArea').hidden=true;show('study');drawCard()}
+function drawCard(){const it=st.q[0];if(!it)return;const fb=it.x==='fb';
+ $('#qText').textContent=fb?it.c.f:it.c.b;$('#aText').textContent=fb?it.c.b:it.c.f;$('#qSmall').textContent=fb?it.c.f:it.c.b;
+ $('#dirLbl').textContent=(fb?'Voorkant':'Achterkant')+(st.round>1?` · ronde ${st.round}`:'');
+ st.flipped=false;$('#flip').classList.remove('on');const d=$('#drag');d.classList.add('live');d.style.transform='';d.offsetWidth;d.classList.remove('live');setTags(0);
+ $('#actQ').hidden=false;$('#actA').hidden=true;
+ const done=st.roundTotal-st.q.length;$('#progBar').style.width=(done/st.roundTotal*100)+'%';$('#progTxt').textContent=`nog ${st.q.length}`}
+function flip(on){st.flipped=on??!st.flipped;$('#flip').classList.toggle('on',st.flipped);$('#actQ').hidden=st.flipped;$('#actA').hidden=!st.flipped}
+function setTags(dx){$('#tagK').style.opacity=Math.max(0,Math.min(1,dx/90));$('#tagN').style.opacity=Math.max(0,Math.min(1,-dx/90))}
+function answer(known){if(!st||!st.flipped)return;const it=st.q.shift();if(!known)st.next.push(it);const d=$('#drag');
+ d.style.transform=`translateX(${(known?1:-1)*Math.max(innerWidth,600)}px) rotate(${known?18:-18}deg)`;setTags(known?90:-90);
+ setTimeout(()=>{if(!st.q.length){if(st.next.length){st.round++;st.q=shuffle(st.next);st.next=[];st.roundTotal=st.q.length;toast(`Ronde ${st.round}: ${st.q.length} ${st.q.length===1?'kaartje':'kaartjes'} die je nog niet wist`)}else return finish()}drawCard()},230)}
+function finish(){$('#studyArea').hidden=true;$('#doneArea').hidden=false;$('#progBar').style.width='100%';$('#progTxt').textContent='klaar';
+ $('#doneTxt').textContent=`${st.all} ${st.all===1?'kaartje':'kaartjes'} geleerd in ${st.round} ${st.round===1?'ronde':'rondes'}.`}
+$('#showA').onclick=()=>flip(true);$('#bYes').onclick=()=>answer(true);$('#bNo').onclick=()=>answer(false);
+$('#stopStudy').onclick=()=>{st=null;show('home')};$('#doneHome').onclick=()=>show('home');$('#again').onclick=()=>startStudy(st.id);
+{const stage=$('#stage'),d=$('#drag');let sx=0,sy=0,down=false,dx=0,dy=0;
+ stage.addEventListener('pointerdown',e=>{if(!st)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;d.classList.add('live');stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;
+  if(st.flipped){d.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;setTags(dx)}else d.style.transform=`translateY(${Math.min(0,dy)/3}px)`});
+ const up=()=>{if(!down)return;down=false;d.classList.remove('live');const tap=Math.abs(dx)<8&&Math.abs(dy)<8;
+  if(!st.flipped){d.style.transform='';if(tap||dy<-60)flip(true);return}
+  if(dx>90)answer(true);else if(dx<-90)answer(false);else{d.style.transform='';setTags(0);if(tap)flip(false)}};
+ stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up)}
+document.addEventListener('keydown',e=>{if(view!=='study'||!st||$('#studyArea').hidden||e.target.matches('input,textarea'))return;
+ if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}else if(e.key==='ArrowRight')answer(true);else if(e.key==='ArrowLeft')answer(false)});
+
+/* ---------- Toevoegen ---------- */
+let addDeck=null,tab='xl';
+function renderAdd(){const s=$('#tDeck');s.innerHTML=S.decks.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')+'<option value="__new">Nieuwe stapel…</option>';
+ s.value=addDeck&&deckById(addDeck)?addDeck:(S.decks[0]?.id||'__new');$('#tNew').hidden=s.value!=='__new';setTab(tab);$('#addStatus').textContent=''}
+$('#tDeck').onchange=e=>{$('#tNew').hidden=e.target.value!=='__new'};
+function setTab(t){tab=t;$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$$('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==t);
+ $('#topicBox').hidden=t==='xl';$('#aiNoKey').hidden=!(t==='ai'&&!aiReady())}
+$$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));$('#toSet').onclick=()=>show('settings');
+function target(){const v=$('#tDeck').value;if(v!=='__new')return{id:v};const n=$('#tNew').value.trim();if(!n){toast('Geef de nieuwe stapel een naam');$('#tNew').focus();return null}return{name:n}}
+const status=m=>$('#addStatus').textContent=m;
+const libs={};function lib(url){return libs[url]||(libs[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=()=>{delete libs[url];no(new Error('Laden mislukt, controleer je internet'))};document.head.append(s)}))}
+const XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',MAMMOTH_URL='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+$('#xlGo').onclick=async()=>{const t=target();if(!t)return;const f=$('#xlFile').files[0];if(!f)return toast('Kies eerst een bestand');
+ try{status('Bestand lezen…');await lib(XLSX_URL);const wb=XLSX.read(await f.arrayBuffer());const out=[];
+  wb.SheetNames.forEach((sn,si)=>{let rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:false});if($('#xlHead').checked)rows=rows.slice(1);
+   rows.forEach(r=>{const c=r.map(x=>String(x).trim()).filter(Boolean);if(c.length>=2)out.push({f:c[0],b:c[1]})})});
+  status('');if(!out.length)return status('Geen rijen met twee gevulde kolommen gevonden.');review(out,t)}catch(e){status('Fout: '+e.message)}};
+$('#aiDoc').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{status('Word-bestand lezen…');await lib(MAMMOTH_URL);const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});
+ const ta=$('#aiText');ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+r.value.trim();status(`Tekst uit ${f.name} toegevoegd.`)}catch(err){status('Fout: '+err.message)}};
+function mkPrompt(topics,text){const tp=topics.split('\n').map(s=>s.trim()).filter(Boolean);return `Je maakt flashcards om studiemateriaal te leren.
+
+Regels:
+- Gebruik uitsluitend informatie die in de tekst hieronder staat. Verzin niets en vul niets aan met eigen kennis.
+- Eén feit of begrip per kaart. Voorkant: kort begrip of korte vraag. Achterkant: kort en volledig antwoord.
+- Elke kaart wordt in beide richtingen geoefend, dus de achterkant moet ook als vraag naar de voorkant werken.
+- Schrijf in dezelfde taal als de tekst.
+${tp.length?`- Maak alleen kaarten over deze onderwerpen:\n${tp.map(t=>'  * '+t).join('\n')}\n- Staat een onderwerp niet in de tekst, sla het dan over.\n`:''}- Antwoord alleen met JSON in precies dit formaat, zonder uitleg ervoor of erna:
+{"kaarten":[{"voorkant":"...","achterkant":"..."}]}
+
+TEKST:
+${text||''}`}
+function parseCards(txt){let t=String(txt||'').trim().replace(/^```(?:json)?/i,'').replace(/```\s*$/,'').trim();const str=v=>String(v??'').trim();
+ const i=t.search(/[\[{]/),j=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));
+ if(i>=0&&j>i){try{const o=JSON.parse(t.slice(i,j+1));const a=Array.isArray(o)?o:(o.kaarten||o.cards||o.flashcards||[]);
+  const r=a.map(x=>Array.isArray(x)?{f:str(x[0]),b:str(x[1])}:{f:str(x.voorkant??x.front??x.vraag??x.question??x.f),b:str(x.achterkant??x.back??x.antwoord??x.answer??x.b)}).filter(c=>c.f&&c.b);if(r.length)return r}catch(e){}}
+ return t.split('\n').map(l=>{const m=l.split(/\t| \| |;/);return m.length>=2?{f:str(m[0]).replace(/^[-*\d.)\s]+/,''),b:str(m.slice(1).join(' '))}:null}).filter(c=>c&&c.f&&c.b)}
+$('#prCopy').onclick=()=>copy(mkPrompt($('#topics').value,''),'Prompt gekopieerd. Plak je tekst eronder in de AI-chat.');
+$('#prFile').onchange=async e=>{const f=e.target.files[0];if(f)$('#prRes').value=await f.text()};
+$('#prGo').onclick=()=>{const t=target();if(!t)return;const c=parseCards($('#prRes').value);if(!c.length)return status('Geen kaartjes gevonden in het antwoord. Plak het volledige antwoord van de AI.');review(c,t)};
+function chunks(text,max=9000){const ps=text.split(/\n\s*\n/),out=[];let cur='';ps.forEach(p=>{if((cur+'\n\n'+p).length>max&&cur){out.push(cur);cur=p}else cur=cur?cur+'\n\n'+p:p});if(cur)out.push(cur);return out}
+const aiReady=()=>S.settings.key&&S.settings.model&&S.settings.base;
+$('#aiGo').onclick=async()=>{const t=target();if(!t)return;if(!aiReady()){setTab('ai');return toast('Stel eerst de AI-verbinding in')}
+ const text=$('#aiText').value.trim();if(!text)return toast('Plak eerst je tekst');const parts=chunks(text);const all=[];const btn=$('#aiGo');btn.disabled=true;
+ try{for(let k=0;k<parts.length;k++){status(parts.length>1?`AI is bezig met deel ${k+1} van ${parts.length}…`:'AI is bezig…');all.push(...parseCards(await llm(mkPrompt($('#topics').value,parts[k]))))}
+  status('');if(!all.length)return status('De AI gaf geen bruikbare kaartjes terug. Probeer het opnieuw of gebruik een ander model.');review(all,t)}
+ catch(e){status(e.message)}finally{btn.disabled=false}};
+
+/* ---------- AI ---------- */
+function hdr(){const s=S.settings;return PROV[s.prov].k==='an'?{'content-type':'application/json','x-api-key':s.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:{'content-type':'application/json','authorization':'Bearer '+s.key}}
+const base=()=>S.settings.base.replace(/\/+$/,'');
+async function call(path,opt){let r;try{r=await fetch(base()+path,opt)}catch(e){throw new Error('Geen verbinding met de AI-dienst. Controleer het API-adres en je internet. In de Claude-preview zijn externe verbindingen geblokkeerd: gebruik daar de kopieer-prompt.')}
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(`Fout ${r.status}: ${(j&&(j.error?.message||j.message||j[0]?.error?.message))||r.statusText||'onbekend'}`);return j}
+async function llm(p){const s=S.settings;if(PROV[s.prov].k==='an'){const j=await call('/messages',{method:'POST',headers:hdr(),body:JSON.stringify({model:s.model,max_tokens:8000,messages:[{role:'user',content:p}]})});return(j.content||[]).map(c=>c.text||'').join('')}
+ const j=await call('/chat/completions',{method:'POST',headers:hdr(),body:JSON.stringify({model:s.model,messages:[{role:'user',content:p}],temperature:0.2})});return j.choices?.[0]?.message?.content||''}
+
+/* ---------- Beoordelen ---------- */
+let R=null;
+function review(cards,t){const d=t.id?deckById(t.id):null;const have=new Set((d?.cards||[]).map(c=>c.f+'\u0000'+c.b));
+ R={t,items:cards.map(c=>({f:c.f,b:c.b,s:null,dup:have.has(c.f+'\u0000'+c.b)}))};show('review');drawReview()}
+function drawReview(){$('#rvList').innerHTML=R.items.map((c,i)=>`<div class="rv ${c.s||''}" data-i="${i}"><div class="lb">Voorkant</div><textarea data-k="f">${esc(c.f)}</textarea><div class="lb">Achterkant</div><textarea data-k="b">${esc(c.b)}</textarea><div class="ch"><button class="bn" data-v="no">Afkeuren</button><button class="bk" data-v="ok">Goedkeuren</button>${c.dup?'<span class="dup">Staat al in deze stapel</span>':''}</div></div>`).join('');sumReview()}
+function sumReview(){const ok=R.items.filter(c=>c.s==='ok').length,no=R.items.filter(c=>c.s==='no').length,open=R.items.length-ok-no;
+ $('#rvSum').textContent=`${R.items.length} kaartjes · ${ok} goedgekeurd · ${no} afgekeurd · ${open} nog te beoordelen`;const b=$('#rvSave');b.disabled=!ok||open>0;b.textContent=open?`Nog ${open} te beoordelen`:`Opslaan (${ok})`}
+$('#rvList').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const row=b.closest('.rv'),c=R.items[row.dataset.i];c.s=c.s===b.dataset.v?null:b.dataset.v;row.className='rv '+(c.s||'');sumReview()});
+$('#rvList').addEventListener('input',e=>{const ta=e.target.closest('textarea');if(!ta)return;R.items[ta.closest('.rv').dataset.i][ta.dataset.k]=ta.value});
+$('#rvAllOk').onclick=()=>{R.items.forEach(c=>c.s='ok');drawReview()};$('#rvAllNo').onclick=()=>{R.items.forEach(c=>c.s='no');drawReview()};
+$('#rvCancel').onclick=()=>confirmBox('Annuleren?','De kaartjes in deze controle worden niet opgeslagen.','Weggooien',()=>{R=null;show('add')});
+$('#rvSave').onclick=()=>{let d=R.t.id?deckById(R.t.id):null;if(!d){d={id:uid(),name:R.t.name,cards:[]};S.decks.push(d)}
+ const have=new Set(d.cards.map(c=>c.f+'\u0000'+c.b));let n=0;R.items.filter(c=>c.s==='ok').forEach(c=>{const f=c.f.trim(),b=c.b.trim(),k=f+'\u0000'+b;if(f&&b&&!have.has(k)){have.add(k);d.cards.push({id:uid(),f,b});n++}});
+ save();R=null;$('#aiText').value='';$('#prRes').value='';$('#xlFile').value='';toast(`${n} ${n===1?'kaartje':'kaartjes'} opgeslagen in ${d.name}`);show('home')};
+
+/* ---------- Stapel beheren ---------- */
+let cur=null;
+function openDeck(id){cur=deckById(id);if(!cur)return;$('#dkName').value=cur.name;$('#dkSearch').value='';show('deck');drawDeck()}
+function drawDeck(){const q=$('#dkSearch').value.trim().toLowerCase();const list=cur.cards.filter(c=>!q||(c.f+' '+c.b).toLowerCase().includes(q));
+ $('#dkCount').textContent=`${cur.cards.length} kaartjes${q?`, ${list.length} gevonden`:''}`;
+ $('#dkList').innerHTML=list.map(c=>`<div class="crd"><div class="t">${esc(c.f)}<span>${esc(c.b)}</span></div><button data-e="${c.id}">Bewerk</button><button class="danger" data-d="${c.id}">Wis</button></div>`).join('')}
+$('#dkSearch').oninput=drawDeck;
+$('#dkName').onchange=e=>{const n=e.target.value.trim();if(n){cur.name=n;save()}else e.target.value=cur.name};
+$('#dkStudy').onclick=()=>startStudy(cur.id);$('#dkAdd').onclick=()=>{addDeck=cur.id;show('add')};
+$('#dkDel').onclick=()=>confirmBox('Stapel verwijderen?',`"${cur.name}" en alle ${cur.cards.length} kaartjes worden gewist.`,'Verwijderen',()=>{S.decks=S.decks.filter(d=>d!==cur);save();show('home')});
+$('#dkList').addEventListener('click',e=>{const del=e.target.closest('[data-d]'),ed=e.target.closest('[data-e]');
+ if(del){cur.cards=cur.cards.filter(c=>c.id!==del.dataset.d);save();drawDeck()}
+ if(ed){const c=cur.cards.find(x=>x.id===ed.dataset.e);const box=document.createElement('div');box.innerHTML='<label>Voorkant</label><textarea id="eF" style="min-height:80px"></textarea><label>Achterkant</label><textarea id="eB" style="min-height:80px"></textarea>';
+  box.querySelector('#eF').value=c.f;box.querySelector('#eB').value=c.b;
+  dialog('Kaartje bewerken',box,[['Annuleren'],['Opslaan',()=>{const f=box.querySelector('#eF').value.trim(),b=box.querySelector('#eB').value.trim();if(f&&b){c.f=f;c.b=b;save();drawDeck()}},'pri']])}});
+
+/* ---------- Instellingen ---------- */
+function renderSettings(){const s=S.settings;$$('[name=dir]').forEach(r=>r.checked=r.value===s.dir);
+ $('#sProv').innerHTML=Object.entries(PROV).map(([k,p])=>`<option value="${k}">${esc(p.n)}</option>`).join('');$('#sProv').value=s.prov;
+ $('#sBase').value=s.base;$('#sKey').value=s.key;$('#sModel').value=s.model;$('#sStatus').textContent=''}
+$$('[name=dir]').forEach(r=>r.onchange=()=>{S.settings.dir=r.value;save()});
+$('#sProv').onchange=e=>{S.settings.prov=e.target.value;S.settings.base=PROV[e.target.value].base;S.settings.model='';$('#sBase').value=S.settings.base;$('#sModel').value='';$('#mList').innerHTML='';save()};
+$('#sBase').onchange=e=>{S.settings.base=e.target.value.trim();save()};
+$('#sKey').onchange=e=>{S.settings.key=e.target.value.trim();save()};
+$('#sModel').onchange=e=>{S.settings.model=e.target.value.trim();save()};
+$('#sShow').onchange=e=>$('#sKey').type=e.target.checked?'text':'password';
+function grab(){S.settings.base=$('#sBase').value.trim();S.settings.key=$('#sKey').value.trim();S.settings.model=$('#sModel').value.trim();save()}
+$('#sModels').onclick=async()=>{grab();const o=$('#sStatus');if(!S.settings.key)return o.textContent='Vul eerst je API-sleutel in.';o.textContent='Modellen ophalen…';
+ try{const j=await call('/models',{headers:hdr()});const ids=(j.data||j.models||[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
+  $('#mList').innerHTML=ids.map(i=>`<option value="${esc(i)}">`).join('');o.textContent=ids.length?`${ids.length} modellen gevonden. Tik op het modelveld om er een te kiezen.`:'Geen modellen gevonden; typ de modelnaam zelf.'}catch(e){o.textContent=e.message}};
+$('#sTest').onclick=async()=>{grab();const o=$('#sStatus');if(!aiReady())return o.textContent='Vul API-adres, sleutel en model in.';o.textContent='Testen…';
+ try{const r=await llm('Antwoord alleen met het woord: OK');o.textContent='Verbinding werkt. Antwoord van het model: '+r.trim().slice(0,60)}catch(e){o.textContent=e.message}};
+function copy(text,msg){const done=()=>toast(msg);if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallback(text,done))}else fallback(text,done)}
+function fallback(text,done){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();ok?done():toast('Kopiëren lukte niet')}
+const backup=()=>JSON.stringify({app:'flashcards',version:1,decks:S.decks},null,1);
+$('#bkCopy').onclick=()=>copy(backup(),'Back-up gekopieerd. Plak hem bijvoorbeeld in een notitie.');
+$('#bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=`flashcards-backup-${new Date().toLocaleDateString('nl-NL').replace(/\//g,'-')}.json`;document.body.append(a);a.click();a.remove()}catch(e){toast('Downloaden lukte niet; gebruik Kopieer back-up')}};
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!Array.isArray(o.decks))throw 0;
+ confirmBox('Back-up terugzetten?',`Je huidige kaartjes worden vervangen door ${o.decks.length} stapels uit de back-up.`,'Terugzetten',()=>{S.decks=o.decks.map(d=>({id:d.id||uid(),name:String(d.name||'Stapel'),cards:(d.cards||[]).filter(c=>c&&c.f&&c.b).map(c=>({id:c.id||uid(),f:String(c.f),b:String(c.b)}))}));save();toast('Back-up teruggezet');show('home')})}catch(err){toast('Dit is geen geldige back-up')}e.target.value=''};
+$('#wipe').onclick=()=>confirmBox('Alles wissen?','Alle stapels en kaartjes worden van dit toestel gewist. Je AI-instellingen blijven bewaard.','Alles wissen',()=>{S.decks=[];save();show('home')});
+
+show('home');
+}
+</script>
+</body>
+</html>
