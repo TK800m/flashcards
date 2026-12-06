@@ -285,6 +285,15 @@ label{display:block;font-weight:700;margin:16px 0 6px}
  <label class="chk"><input type="radio" name="dir" value="both"> Beide richtingen</label>
  <label class="chk"><input type="radio" name="dir" value="fb"> Alleen vraag → antwoord</label>
  <label class="chk"><input type="radio" name="dir" value="bf"> Alleen antwoord → vraag</label>
+ <label>Leermethode</label>
+ <label class="chk"><input type="radio" name="method" value="rounds"> Rondes: wat je niet wist komt terug tot je alles weet</label>
+ <label class="chk"><input type="radio" name="method" value="actr"> Slim stampen (ACT-R)</label>
+ <div id="actrBox" hidden style="padding-left:32px">
+  <p class="mute" style="margin:4px 0">De app kiest zelf welk kaartje je wanneer ziet, vlak voordat je het zou vergeten. Nieuwe kaartjes komen er pas bij als de oude goed genoeg zitten. Tik op <b>Toon antwoord</b> zodra je het antwoord weet: je bedenktijd telt mee.</p>
+  <label for="sMins">Duur van een sessie</label>
+  <select id="sMins"><option value="5">5 minuten</option><option value="10">10 minuten</option><option value="15">15 minuten</option><option value="20">20 minuten</option><option value="30">30 minuten</option><option value="0">Geen limiet (stop zelf)</option></select>
+  <div class="row"><button id="memReset">Leergeschiedenis wissen</button></div>
+ </div>
 
  <h2 style="margin-top:32px;font-size:22px">Back-up</h2>
  <p class="mute">Je kaartjes staan alleen op dit toestel. Maak af en toe een back-up.</p>
@@ -338,12 +347,12 @@ const PROV={
  mistral:{n:'Mistral',base:'https://api.mistral.ai/v1',k:'oa'},
  openrouter:{n:'OpenRouter (veel modellen)',base:'https://openrouter.ai/api/v1',k:'oa'},
  custom:{n:'Eigen adres (OpenAI-compatibel)',base:'',k:'oa'}};
-function def(){const names=['TTE','Medicatie','Feitjes','ECG','Overig'];return{cats:names.map((n,i)=>({id:'c'+i,name:n,color:PAL[i]})),cards:[],stats:{},
- settings:{dir:'both',theme:'',sel:[],aiOn:false,prov:'openai',base:PROV.openai.base,model:'',key:''}}}
+function def(){const names=['TTE','Medicatie','Feitjes','ECG','Overig'];return{cats:names.map((n,i)=>({id:'c'+i,name:n,color:PAL[i]})),cards:[],stats:{},mem:{},
+ settings:{dir:'both',method:'rounds',mins:10,theme:'',sel:[],aiOn:false,prov:'openai',base:PROV.openai.base,model:'',key:''}}}
 function normalize(d){const D=def();d.cats=Array.isArray(d.cats)&&d.cats.length?d.cats.map(c=>({id:String(c.id||uid()),name:String(c.name||'Categorie'),color:okColor(c.color)})):D.cats;
  const ids=new Set(d.cats.map(c=>c.id));const fb=(d.cats.find(c=>c.name==='Overig')||d.cats[0]).id;
  d.cards=(Array.isArray(d.cards)?d.cards:[]).filter(c=>c&&c.f&&c.b).map(c=>({id:String(c.id||uid()),f:String(c.f),b:String(c.b),c:ids.has(c.c)?c.c:fb}));
- d.stats=d.stats&&typeof d.stats==='object'?d.stats:{};d.settings=Object.assign(D.settings,d.settings||{});return d}
+ d.stats=d.stats&&typeof d.stats==='object'?d.stats:{};d.mem=d.mem&&typeof d.mem==='object'?d.mem:{};d.settings=Object.assign(D.settings,d.settings||{});return d}
 function fromDecks(decks,base){const d=base||def();(decks||[]).forEach(dk=>{const nm=String(dk.name||'Overig').trim();let c=d.cats.find(x=>x.name.toLowerCase()===nm.toLowerCase());
  if(!c){c={id:uid(),name:nm,color:PAL[d.cats.length%PAL.length]};d.cats.push(c)}(dk.cards||[]).forEach(k=>k&&k.f&&k.b&&d.cards.push({id:uid(),f:String(k.f),b:String(k.b),c:c.id}))});return d}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.cats)return normalize(d)}catch(e){}
@@ -387,39 +396,70 @@ function renderHome(){const B=$('#homeBody');const total=S.cards.length;
  B.querySelectorAll('[data-c]').forEach(x=>x.onchange=syncSel);$('#selAll').onclick=()=>{B.querySelectorAll('[data-c]').forEach(x=>x.checked=true);syncSel()};$('#selNone').onclick=()=>{B.querySelectorAll('[data-c]').forEach(x=>x.checked=false);syncSel()};
  $('#startBtn').onclick=()=>startStudy();bindMenu();syncSel()}
 function syncSel(){const ids=$$('#homeBody [data-c]').filter(x=>x.checked).map(x=>x.dataset.c);S.settings.sel=ids;save();const n=S.cards.filter(c=>ids.includes(c.c)).length;
- const b=$('#startBtn');b.disabled=!n;b.textContent=n?`Start met oefenen (${n} ${n===1?'kaartje':'kaartjes'})`:'Kies een categorie met kaartjes'}
+ const b=$('#startBtn');b.disabled=!n;b.textContent=n?(S.settings.method==='actr'?`Slim stampen (${n} ${n===1?'kaartje':'kaartjes'})`:`Start met oefenen (${n} ${n===1?'kaartje':'kaartjes'})`):'Kies een categorie met kaartjes'}
 function bindMenu(){$('#hStats').onclick=()=>show('stats');$('#hCats').onclick=()=>show('cats');$('#hAdd').onclick=()=>show('add');$('#hSet').onclick=()=>show('settings')}
 
 /* ---------- Oefenen ---------- */
 let st=null;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* Slim stampen: ACT-R-geheugenmodel zoals in SlimStampen (Van Rijn e.a., RUG) */
+const ACT={c:0.25,a0:0.3,tau:-0.8,F:1,fix:0.3,look:15};
+const memKey=it=>it.c.id+':'+it.x;
+function activation(enc,t){let s=0;for(const e of enc){if(e.t<t)s+=Math.pow(Math.max(.001,(t-e.t)/1000),-e.d)}return s>0?Math.log(s):-Infinity}
+function withDecays(enc,a){const out=[];for(const e of enc){const m=activation(out,e.t);out.push({...e,d:ACT.c*(isFinite(m)?Math.exp(m):0)+a})}return out}
+const readTime=txt=>Math.max(0,-157.9+19.5*String(txt).length)/1000;
+const expRT=(m,txt)=>ACT.F*Math.exp(-m)+ACT.fix+readTime(txt);
+const capRT=txt=>1.5*(ACT.F*Math.exp(-ACT.tau)+ACT.fix+readTime(txt));
+function estimateAlpha(mem,txt){const enc=mem.enc;if(enc.length<3)return ACT.a0;
+ const err=a=>{const e=withDecays(enc,a);let s=0;for(let i=Math.max(1,e.length-5);i<e.length;i++){const m=activation(e.slice(0,i),e[i].t);const obs=e[i].ok?Math.min(e[i].rt,capRT(txt)):capRT(txt);s+=Math.abs(expRT(m,txt)-obs)}return s};
+ let fit=mem.a,lo=fit-.05,hi=fit+.05;for(let k=0;k<6;k++){const a0=(lo+fit)/2,a1=(fit+hi)/2;if(err(a0)<err(a1))hi=fit;else lo=fit;fit=(lo+hi)/2}return Math.max(.05,fit)}
+function pickNext(){const now=Date.now(),look=now+ACT.look*1000,last=st.cur&&memKey(st.cur);const seen=[],fresh=[];
+ st.pool.forEach(it=>{const m=S.mem[memKey(it)];if(m&&m.enc.length)seen.push({it,a:activation(m.enc,look)});else fresh.push(it)});
+ const pool=seen.length>1?seen.filter(x=>memKey(x.it)!==last):seen;pool.sort((x,y)=>x.a-y.a);
+ if(pool.length&&pool[0].a<ACT.tau&&!(memKey(pool[0].it)===last&&fresh.length))return pool[0].it;
+ if(fresh.length)return fresh[Math.floor(Math.random()*fresh.length)];
+ return pool[0]?.it||st.pool[0]}
 function startStudy(){const ids=new Set(S.settings.sel||[]);const cards=S.cards.filter(c=>ids.has(c.c));if(!cards.length)return;
  const dirs=S.settings.dir==='both'?['fb','bf']:[S.settings.dir];const items=shuffle(cards.flatMap(c=>dirs.map(x=>({c,x}))));
- st={q:items,next:[],round:1,roundTotal:items.length,all:items.length,first:{ok:0,n:0},flipped:false};$('#studyArea').hidden=false;$('#doneArea').hidden=true;show('study');drawCard()}
-function drawCard(){const it=st.q[0];if(!it)return;const fb=it.x==='fb',cat=catById(it.c.c);$('#stage').style.setProperty('--cc',okColor(cat.color));
+ st={q:items,next:[],round:1,roundTotal:items.length,all:items.length,first:{ok:0,n:0},flipped:false,cur:null};
+ if(S.settings.method==='actr'){const mins=+S.settings.mins||0;Object.assign(st,{actr:true,pool:items,start:Date.now(),end:mins?Date.now()+mins*60000:0,n:0,ok:0,newSeen:new Set()});st.cur=pickNext()}else st.cur=items[0];
+ $('#studyArea').hidden=false;$('#doneArea').hidden=true;show('study');drawCard()}
+function drawCard(keepTimer){const it=st.cur;if(!it)return;const fb=it.x==='fb',cat=catById(it.c.c);$('#stage').style.setProperty('--cc',okColor(cat.color));
  $('#catLbl').textContent=cat.name;$('#catLbl2').textContent=cat.name;
  $('#qText').textContent=fb?it.c.f:it.c.b;$('#aText').textContent=fb?it.c.b:it.c.f;$('#qSmall').textContent=fb?it.c.f:it.c.b;
- $('#dirLbl').textContent=(fb?'Vraag':'Omgekeerd: wat hoort hierbij?')+(st.round>1?` · ronde ${st.round}`:'');
+ const isNew=st.actr&&!(S.mem[memKey(it)]?.enc.length);
+ $('#dirLbl').textContent=(fb?'Vraag':'Omgekeerd: wat hoort hierbij?')+(isNew?' · nieuw':'')+(!st.actr&&st.round>1?` · ronde ${st.round}`:'');
  st.flipped=false;$('#flip').classList.remove('on');const d=$('#drag');d.classList.add('live');d.style.transform='';d.offsetWidth;d.classList.remove('live');setTags(0);
- $('#actQ').hidden=false;$('#actA').hidden=true;
- const done=st.roundTotal-st.q.length;$('#progBar').style.width=(done/st.roundTotal*100)+'%';$('#progTxt').textContent=`nog ${st.q.length}`}
-function flip(on){st.flipped=on??!st.flipped;$('#flip').classList.toggle('on',st.flipped);$('#actQ').hidden=st.flipped;$('#actA').hidden=!st.flipped}
+ $('#actQ').hidden=false;$('#actA').hidden=true;if(!keepTimer){st.shownAt=Date.now();st.rt=null}
+ if(st.actr)progActr();else{const done=st.roundTotal-st.q.length;$('#progBar').style.width=(done/st.roundTotal*100)+'%';$('#progTxt').textContent=`nog ${st.q.length}`}}
+function progActr(){if(st.end){const left=Math.max(0,st.end-Date.now());$('#progBar').style.width=(100-left/(st.end-st.start)*100)+'%';$('#progTxt').textContent=left>60000?`nog ${Math.ceil(left/60000)} min`:'laatste minuut'}
+ else{$('#progBar').style.width='0%';$('#progTxt').textContent=`${st.n} geoefend`}}
+function flip(on){st.flipped=on??!st.flipped;if(st.flipped&&st.rt==null)st.rt=(Date.now()-st.shownAt)/1000;$('#flip').classList.toggle('on',st.flipped);$('#actQ').hidden=st.flipped;$('#actA').hidden=!st.flipped}
 function setTags(dx){$('#tagK').style.opacity=Math.max(0,Math.min(1,dx/90));$('#tagN').style.opacity=Math.max(0,Math.min(1,-dx/90))}
-function advance(){if(!st.q.length){if(st.next.length){st.round++;st.q=shuffle(st.next);st.next=[];st.roundTotal=st.q.length;toast(`Ronde ${st.round}: ${st.q.length} ${st.q.length===1?'kaartje':'kaartjes'} die je nog niet wist`)}else return finish()}drawCard()}
-function answer(known){if(!st||!st.flipped)return;const it=st.q.shift();if(!known)st.next.push(it);
- const s=S.stats[it.c.c]||(S.stats[it.c.c]={ok:0,n:0});s.n++;if(known)s.ok++;if(st.round===1){st.first.n++;if(known)st.first.ok++}save();
- const d=$('#drag');d.style.transform=`translateX(${(known?1:-1)*Math.max(innerWidth,600)}px) rotate(${known?18:-18}deg)`;setTags(known?90:-90);setTimeout(advance,230)}
-function finish(){$('#studyArea').hidden=true;$('#doneArea').hidden=false;$('#progBar').style.width='100%';$('#progTxt').textContent='klaar';const f=st.first;
+function advance(){if(st.actr){if(!st.pool.length||(st.end&&Date.now()>=st.end))return finish();st.cur=pickNext();return drawCard()}
+ if(!st.q.length){if(st.next.length){st.round++;st.q=shuffle(st.next);st.next=[];st.roundTotal=st.q.length;toast(`Ronde ${st.round}: ${st.q.length} ${st.q.length===1?'kaartje':'kaartjes'} die je nog niet wist`)}else return finish()}st.cur=st.q[0];drawCard()}
+function answer(known){if(!st||!st.flipped)return;const it=st.cur;
+ const s=S.stats[it.c.c]||(S.stats[it.c.c]={ok:0,n:0});s.n++;if(known)s.ok++;
+ if(st.actr){const k=memKey(it),txt=it.x==='fb'?it.c.f:it.c.b,m=S.mem[k]||(S.mem[k]={a:ACT.a0,enc:[]});if(!m.enc.length)st.newSeen.add(k);
+  const t=st.shownAt,act=activation(m.enc,t);m.enc.push({t,rt:Math.round((st.rt??capRT(txt))*100)/100,ok:known?1:0,d:ACT.c*(isFinite(act)?Math.exp(act):0)+m.a});
+  if(m.enc.length>40)m.enc=m.enc.slice(-40);m.a=estimateAlpha(m,txt);st.n++;if(known)st.ok++}
+ else{st.q.shift();if(!known)st.next.push(it);if(st.round===1){st.first.n++;if(known)st.first.ok++}}
+ save();const d=$('#drag');d.style.transform=`translateX(${(known?1:-1)*Math.max(innerWidth,600)}px) rotate(${known?18:-18}deg)`;setTags(known?90:-90);setTimeout(advance,230)}
+function finish(){$('#studyArea').hidden=true;$('#doneArea').hidden=false;$('#progBar').style.width='100%';$('#progTxt').textContent='klaar';
+ if(st.actr){$('#doneArea h2').textContent='Sessie klaar';$('#doneTxt').textContent=st.n?`${st.n} keer geoefend, waarvan ${st.newSeen.size} nieuwe ${st.newSeen.size===1?'kaart':'kaarten'}. Je wist ${Math.round(st.ok/st.n*100)}%.`:'Geen kaartjes geoefend.';return}
+ $('#doneArea h2').textContent='Alles gekend';const f=st.first;
  $('#doneTxt').textContent=`${st.all} ${st.all===1?'kaartje':'kaartjes'} in ${st.round} ${st.round===1?'ronde':'rondes'}.`+(f.n?` In de eerste ronde wist je ${f.ok} van ${f.n} (${Math.round(f.ok/f.n*100)}%).`:'')}
 function editCard(c,after){const box=document.createElement('div');box.innerHTML=`<label>Categorie</label><select id="eC">${catOpts(c.c,false)}</select><label>Vraag (voorkant)</label><textarea id="eF" style="min-height:80px"></textarea><label>Antwoord (achterkant)</label><textarea id="eB" style="min-height:80px"></textarea>`;
  box.querySelector('#eF').value=c.f;box.querySelector('#eB').value=c.b;
  dialog('Kaartje aanpassen',box,[['Annuleren'],['Opslaan',()=>{const f=box.querySelector('#eF').value.trim(),b=box.querySelector('#eB').value.trim(),k=box.querySelector('#eC').value;if(!f||!b){toast('Vraag en antwoord mogen niet leeg zijn');return false}
   c.f=f;c.b=b;c.c=k;save();after&&after()},'pri']])}
-function deleteCard(c,after){confirmBox('Kaartje weggooien?',`"${c.f}" wordt definitief verwijderd.`,'Weggooien',()=>{S.cards=S.cards.filter(x=>x!==c);save();after&&after()})}
+function deleteCard(c,after){confirmBox('Kaartje weggooien?',`"${c.f}" wordt definitief verwijderd.`,'Weggooien',()=>{S.cards=S.cards.filter(x=>x!==c);delete S.mem[c.id+':fb'];delete S.mem[c.id+':bf'];save();after&&after()})}
 $('#showA').onclick=()=>flip(true);$('#bYes').onclick=()=>answer(true);$('#bNo').onclick=()=>answer(false);
-$('#bEdit').onclick=()=>{const it=st.q[0];editCard(it.c,()=>{drawCard();flip(true)})};
-$('#bDel').onclick=()=>{const c=st.q[0].c;deleteCard(c,()=>{const keep=i=>i.c!==c;const before=st.q.length;st.q=st.q.filter(keep);st.next=st.next.filter(keep);st.roundTotal-=before-st.q.length;st.all=Math.max(0,st.all-(S.settings.dir==='both'?2:1));toast('Kaartje weggegooid');advance()})};
-$('#stopStudy').onclick=()=>{st=null;show('home')};$('#doneHome').onclick=()=>show('home');$('#again').onclick=()=>startStudy();
+$('#bEdit').onclick=()=>editCard(st.cur.c,()=>{drawCard(true);flip(true)});
+$('#bDel').onclick=()=>{const c=st.cur.c;deleteCard(c,()=>{const keep=i=>i.c!==c;toast('Kaartje weggegooid');
+ if(st.actr){st.pool=st.pool.filter(keep);st.cur=null;return advance()}
+ const before=st.q.length;st.q=st.q.filter(keep);st.next=st.next.filter(keep);st.roundTotal-=before-st.q.length;st.all=Math.max(0,st.all-(S.settings.dir==='both'?2:1));advance()})};
+$('#stopStudy').onclick=()=>{if(st&&st.actr&&st.n){finish();return}st=null;show('home')};$('#doneHome').onclick=()=>{st=null;show('home')};$('#again').onclick=()=>startStudy();
 {const stage=$('#stage'),d=$('#drag');let sx=0,sy=0,down=false,dx=0,dy=0;
  stage.addEventListener('pointerdown',e=>{if(!st)return;down=true;sx=e.clientX;sy=e.clientY;dx=dy=0;d.classList.add('live');stage.setPointerCapture(e.pointerId)});
  stage.addEventListener('pointermove',e=>{if(!down)return;dx=e.clientX-sx;dy=e.clientY-sy;
@@ -572,11 +612,14 @@ $('#rvSave').onclick=()=>{const have=new Set(S.cards.map(c=>c.f+'\u0000'+c.b));l
 
 /* ---------- Instellingen ---------- */
 function renderSettings(){const s=S.settings;$$('#themeSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===(s.theme||'')));
- $$('[name=dir]').forEach(r=>r.checked=r.value===s.dir);$('#sAiOn').checked=!!s.aiOn;$('#aiCfg').hidden=!s.aiOn;
+ $$('[name=dir]').forEach(r=>r.checked=r.value===s.dir);$$('[name=method]').forEach(r=>r.checked=r.value===s.method);$('#actrBox').hidden=s.method!=='actr';$('#sMins').value=String(s.mins);$('#sAiOn').checked=!!s.aiOn;$('#aiCfg').hidden=!s.aiOn;
  $('#sProv').innerHTML=Object.entries(PROV).map(([k,p])=>`<option value="${k}">${esc(p.n)}</option>`).join('');$('#sProv').value=s.prov;
  $('#sBase').value=s.base;$('#sKey').value=s.key;$('#sModel').value=s.model;$('#sStatus').textContent=''}
 $$('#themeSeg button').forEach(b=>b.onclick=()=>{S.settings.theme=b.dataset.th;save();applyTheme();renderSettings()});
 $$('[name=dir]').forEach(r=>r.onchange=()=>{S.settings.dir=r.value;save()});
+$$('[name=method]').forEach(r=>r.onchange=()=>{S.settings.method=r.value;$('#actrBox').hidden=r.value!=='actr';save()});
+$('#sMins').onchange=e=>{S.settings.mins=+e.target.value;save()};
+$('#memReset').onclick=()=>confirmBox('Leergeschiedenis wissen?','Slim stampen begint dan opnieuw alsof je alle kaartjes nog nooit hebt gezien. Je kaartjes en resultaten blijven bewaard.','Wissen',()=>{S.mem={};save();toast('Leergeschiedenis gewist')});
 $('#sAiOn').onchange=e=>{S.settings.aiOn=e.target.checked;$('#aiCfg').hidden=!e.target.checked;save();if(e.target.checked)toast('In Toevoegen staat nu het tabblad AI-chat')};
 $('#sProv').onchange=e=>{S.settings.prov=e.target.value;S.settings.base=PROV[e.target.value].base;S.settings.model='';$('#sBase').value=S.settings.base;$('#sModel').value='';$('#mList').innerHTML='';save()};
 $('#sBase').onchange=e=>{S.settings.base=e.target.value.trim();save()};
@@ -591,13 +634,13 @@ $('#sTest').onclick=async()=>{grab();const o=$('#sStatus');if(!aiReady())return 
  try{const r=await llm('Je bent een testassistent.',[{role:'user',content:'Antwoord alleen met het woord: OK'}]);o.textContent='Verbinding werkt. Antwoord van het model: '+r.trim().slice(0,60)}catch(e){o.textContent=e.message}};
 function copy(text,msg){const done=()=>toast(msg);if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallback(text,done))}else fallback(text,done)}
 function fallback(text,done){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();ok?done():toast('Kopiëren lukte niet')}
-const backup=()=>JSON.stringify({app:'flashcards',version:2,cats:S.cats,cards:S.cards,stats:S.stats},null,1);
+const backup=()=>JSON.stringify({app:'flashcards',version:2,cats:S.cats,cards:S.cards,stats:S.stats,mem:S.mem});
 $('#bkCopy').onclick=()=>copy(backup(),'Back-up gekopieerd. Plak hem bijvoorbeeld in een notitie.');
 $('#bkDown').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download=`flashcards-backup-${new Date().toLocaleDateString('nl-NL').replace(/\//g,'-')}.json`;document.body.append(a);a.click();a.remove()}catch(e){toast('Downloaden lukte niet; gebruik Kopieer back-up')}};
 $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());let d;
- if(Array.isArray(o.cats))d=normalize({cats:o.cats,cards:o.cards,stats:o.stats,settings:S.settings});else if(Array.isArray(o.decks))d=normalize(Object.assign(fromDecks(o.decks),{settings:S.settings}));else throw 0;
+ if(Array.isArray(o.cats))d=normalize({cats:o.cats,cards:o.cards,stats:o.stats,mem:o.mem,settings:S.settings});else if(Array.isArray(o.decks))d=normalize(Object.assign(fromDecks(o.decks),{settings:S.settings}));else throw 0;
  confirmBox('Back-up terugzetten?',`Je huidige kaartjes worden vervangen door ${d.cards.length} kaartjes in ${d.cats.length} categorieën.`,'Terugzetten',()=>{S=d;save();toast('Back-up teruggezet');show('home')})}catch(err){toast('Dit is geen geldige back-up')}};
-$('#wipe').onclick=()=>confirmBox('Alle kaartjes wissen?','Alle kaartjes en resultaten worden van dit toestel gewist. Je categorieën en instellingen blijven bewaard.','Alles wissen',()=>{S.cards=[];S.stats={};save();show('home')});
+$('#wipe').onclick=()=>confirmBox('Alle kaartjes wissen?','Alle kaartjes en resultaten worden van dit toestel gewist. Je categorieën en instellingen blijven bewaard.','Alles wissen',()=>{S.cards=[];S.stats={};S.mem={};save();show('home')});
 
 show('home');
 }
